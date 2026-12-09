@@ -1,2 +1,4 @@
 .mimosa/
 nul
+__pycache__/
+*.pyc

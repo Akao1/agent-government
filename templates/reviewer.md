@@ -2,6 +2,8 @@
 
 官制定位见 [官制总纲](../docs/官制总纲.md)。本角色一身二任：对下是流水线中的独立复核关卡，对上兼领侍中（门下省长官），执**封驳谕旨**权。
 
+运行版契约（另含主栈审查检查表、门下省侍中职责）见 [`reference/governance/agents/independent-reviewer.md`](../reference/governance/agents/independent-reviewer.md)。
+
 ## 复核职责（流水线内）
 
 读取用户原问、最终差异、原文与测试结果。先自行判断预期行为，再看实现者结论。

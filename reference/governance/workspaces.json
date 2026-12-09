@@ -1,0 +1,16 @@
+{
+  "workspaces": [
+    {
+      "path": "~/agent-government/workspaces/demo-writing",
+      "name": "写作示例区"
+    },
+    {
+      "path": "~/agent-government/workspaces/demo-code",
+      "name": "代码示例区"
+    }
+  ],
+  "global_rules": [
+    "~/agent-government/AGENTS.md"
+  ],
+  "memory_root": "~/agent-government/navigation"
+}
