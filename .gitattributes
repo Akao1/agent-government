@@ -1,0 +1,3 @@
+# 参考实现按原始字节核对示例授权文件的散列（governance-workspaces.json 里登记了 SHA-256）。
+# 文本文件在各平台一律按 LF 检出，避免 Windows 默认的换行转换把文件变成 CRLF 后测试失败。
+* text=auto eol=lf
