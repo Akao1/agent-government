@@ -24,6 +24,8 @@
 | `agents/*.md` | 八个阶段的角色契约 + 主栈审查检查表；`agents/records/` 是按官员分档的旧式档案目录（`officer_records.py` 写入）。现行记忆制度已改为合一的单线，见仓库 [`docs/官员记忆规范.md`](../../docs/官员记忆规范.md)；这里保留该模块，只因 `government_controls.py` 的复核检查引用了它 |
 | `COMMON.md` 等 7 份 .md | 制度文档占位骨架（COMMON、WORKFLOW、官制执行说明、官制总纲、职能分区、风险条例、工作区官制接入）。程序按这七个文件名查找"现行规则原件"，所以必须存在；它们不是正式条文，正式制度以仓库 `docs/` 与 `templates/` 为准，接入时请换成你自己工作区的规则原件 |
 
+八阶段从需求分析起。开工分诊（定任务类型与规模）在建单之前，不在这套程序里，见[任务承载流程](../../docs/任务承载流程.md)第一节。
+
 不收录：作者个人的收尾入库与备份发布程序（`task_finalize.py`、`gitee_sync.py`）及其
 专属测试；仅被它们引用的模块（如 `occupancy_alert.py`、`run_weekly_audit.py`、
 `workspace_maintenance.py`）与作者真实官员档案。

@@ -36,6 +36,8 @@ This repo's answer is not another agent framework, but a layer of **institution*
 ```
 Emperor (You) —— Approval (major matters need your red ink; no proxy, no default, no auto-approve)
   │
+  │ Every incoming message is triaged first (the "Crown Prince" channel; no office is created)
+  ↓ Chitchat and simple questions are answered directly — no task, no pipeline; real tasks get a type and a scale tier (light / medium / heavy) first
 Grand Secretariat (cross-project · 3 Secretaries · draft only, never execute)
   │  Outputs an "Edict": decision + routing + whether approval is required
   │  Three tiers: Memorandum / Deliberation / Countersign
@@ -64,6 +66,7 @@ Investigation Office (cross-project · direct · external fact-checking):
 | Office | Actual counterpart | Key constraint |
 |---|---|---|
 | Emperor | The user | Approval power is exclusive; no proxy |
+| Crown Prince Triage (no office) | Up-front triage: task type and scale tier | Chitchat never enters the pipeline; real tasks only; when in doubt, go lighter |
 | 3 Secretaries | Three independent drafting agents (or one agent, three perspectives) | Three prohibitions: never swallow dissent / never approve for the human / never execute while drafting |
 | Zhongshu Ling | Requirements-analyst role | Drafts the "how"; never decides the routing |
 | Shizhong | Independent-reviewer role | Vetoes edicts + reviews deliverables; never drafts |
@@ -88,7 +91,7 @@ Copy [`docs/职能分区.md`](docs/职能分区.md) and adapt the table to your 
 
 - Drop the contracts from [`templates/`](templates/) into your agents/ directory (most AI tools support "role files / subagent definitions")
 - Set up five memory files — ledger, workspace card, preferences table, status table, pitfalls — using the line formats in [`templates/records-template.md`](templates/records-template.md)
-- Add one line to your tool's entry file (AGENTS.md / CLAUDE.md / system prompt): read the government charter first to route each task
+- Add one line to your tool's entry file (AGENTS.md / CLAUDE.md / system prompt): triage first — answer chitchat directly; for real tasks, read the government charter to route and the task workflow charter to size
 
 **Step 3: Wire up mechanisms you already have**
 
