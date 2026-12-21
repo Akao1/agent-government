@@ -1,6 +1,6 @@
 # Agent Government · Governing AI Agents with the Chinese Imperial Bureaucracy
 
-> Run your several AI tools under the ancient Chinese civil service system (Three Departments + Grand Secretariat + Censorate): triage before ceremony; drafting, review, execution, audit and the final call each stay in their own hands — and the final call stays yours; every step leaves a trace, and memory across sessions lives in files. It is a layer of institution (contract files + memory formats + a task workflow), not a framework, battle-tested in a real multi-tool environment; four reference implementations come along.
+> Run your several AI tools under the ancient Chinese civil service system (Three Departments + Grand Secretariat + Censorate): triage first — which stage, whose approval, how heavy; each ministry owns one stage, and drafting, review, execution, audit and the final call each stay in their own hands — and the final call stays yours; every step leaves a trace, and memory across sessions lives in files. It is a layer of institution (contract files + memory formats + a task workflow), not a framework, battle-tested in a real multi-tool environment; four reference implementations come along.
 
 **[中文 README](./README.md)**
 
@@ -21,28 +21,30 @@ This repo's answer is not another agent framework, but a layer of **institution*
 
 ## How a Task Flows
 
-Day to day, the institution is one road that every task travels: triage, then scale, then the stages that scale calls for. Full text: [Task Workflow](docs/任务承载流程.md) (Chinese).
+Day to day, the institution is one road that every task travels: triage answers three questions up front, then the task runs under whichever procedure it hits. Full text: [Task Workflow](docs/任务承载流程.md) (Chinese).
 
-**The first step is always triage.** Chitchat and simple questions get direct answers — no task, no pipeline. Only real tasks go further, and they start by fixing two things: a **type** (research / new build / fix / material organization / writing / recurring chore / general — pick one) and a **scale**. Scale is judged on five hard signals, and only two of them lead to "heavy":
+**The first step is always triage, answering three questions in one pass.** Chitchat and simple questions get direct answers — no task, no pipeline. Only real tasks go further, and the Grand Secretariat first settles three things: **which stage** — where the deliverable lands; the ministry of that stage leads and owns the result, the other ministries involved step in at their own stages, and when no stage is recognised it asks you to pick one rather than guessing; **what approval** — whether your red ink is needed: routine single-ministry matters go by memorandum, routine cross-ministry work by deliberation, both straight to execution; anything touching a must-approve red line goes to countersign; **how heavy** — the scale. Scale is judged on five hard signals, and only two of them lead to "heavy":
 
 | Scale | How it is judged | How it runs |
 |---|---|---|
 | Light | None of the five signals applies | Just do it; at most one ledger line |
 | Medium | The conclusion will be cited, it is a finished deliverable, it touches 3+ files or needs formal registration | Done in one pass, with at most one helper |
-| Heavy | It changes shared programs and ships, touches permissions or other workspaces, or involves company material or sensitive data | The full eight stages, with independent verification and independent review |
+| Heavy | It changes controlled shared programs and ships, touches permissions or other workspaces, or involves company material or sensitive data | The full procedure it hits, and it must pass fact verification and independent blind review at the end |
 
-When in doubt, go lighter; call something heavy only with the signal written down. Turning every conversation into a court ceremony is the number-one way this kind of system dies — so the institution carries load-shedding terms of its own: a heavy task gets at most 3 subagents in total and 2 at a time, and before spawning one you ask "what goes wrong without it?"; no new resident processes, services or scheduled jobs for the sake of traceability; ledger lines stay under 500 characters.
+When in doubt, go lighter; call something heavy only with the signal written down. Turning every conversation into a court ceremony is the number-one way this kind of system dies — so the institution carries load-shedding terms of its own: subagent headcount follows urgency and consequence — a heavy task, where errors cost dearly, gets as much survey and review as it needs with no fixed cap; a medium task gets at most one read-only helper, a light task none; and before spawning one you ask "what goes wrong without it?"; no new resident processes, services or scheduled jobs for the sake of traceability; ledger lines stay under 500 characters.
 
-**Heavy tasks run eight stages, with the ballot and your approval in the middle.** Each stage records what was actually done, the result, and the evidence files:
+**The second step runs under the procedure the task hits — one task, one tier.** A task with some weight looks for its own procedure first: changes to controlled shared programs and rules run the eight stages; recurring chores (trend sweeps, weekly reports, public releases) run their own recurring procedures; prototype work, novel writing and the like run the working steps that come with their skill procedures. Only open-ended tasks none of these cover — reading external documents, evaluating across sources, choosing between options — fall through to the general fallback procedure: gather evidence by angle → fact verification (mandatory for heavy tasks) → the lead office does the work → independent blind review (mandatory for heavy tasks) → finalize. Nothing gets a second procedure wrapped around it, and one task leaves its trace in one place.
+
+**Program changes run eight stages, with the ballot and your approval in the middle.** Each stage records what was actually done, the result, and the evidence files:
 
 | Stage | What happens | What must be handed over |
 |---|---|---|
 | 1 Requirements (Zhongshu Ling) | Fix the factual baseline, failing samples, acceptance criteria, red lines | Requirements file |
 | 2 Retrieval audit (Revenue) | Re-check source documents; list what is missing or doubtful | Retrieval file |
 | 3 Solution design (Zhongshu Sheren) | Decide the approach, the split of work, how to verify, how to roll back | Design file |
-| **Ballot & approval (Grand Secretariat → you)** | The Secretariat drafts the ballot: decision, level, lead and cosigners, actions, file list | Ballot record bound to your authorizing words; no work starts before it is ready |
+| **Ballot & approval (Grand Secretariat → you)** | The Secretariat drafts the ballot: decision, level, leading and joining ministries, actions, file list | Ballot record bound to your authorizing words; no work starts before it is ready |
 | 4 Experience design (Rites) | Only when there is a UI | Design file (record "not applicable" otherwise) |
-| 5 Implementation (ministries by function) | Do the work as designed | Implementation record |
+| 5 Implementation (the leading ministry) | Do the work as designed | Implementation record |
 | 6 Regression (Jishizhong) | Run the project's own checks | Quality report whose recorded version matches what is on site |
 | 7 Independent review (Shizhong) | Someone who did none of the drafting looks for problems | Review record, marked independent or same-tool |
 | 8 Release (Department of State) | Publish, deploy | Release report from a live run, with no change to the tested version since regression |
@@ -58,7 +60,7 @@ Six hard rules:
 
 **Three things follow release.** Spot-check one actual delivery — no closure without it. The responsible ministry's self-check plus that spot check go to you, and acceptance stands only once you confirm. A program then scans every execution record for missing ballots and mismatched authorizations — zero alerts is the only clean state.
 
-Every heavy task keeps its trace in one evidence directory: the original request, the authorization, each stage's documents, the ballot record, scripts and raw output. The ledger keeps a single line pointing to it.
+A heavy task on the eight stages keeps its trace in one evidence directory: the original request, the authorization, each stage's documents, the ballot record, scripts and raw output; one on the fallback procedure leaves a triage summary. Either way the ledger keeps a single line pointing to it.
 
 ## The Full Chart
 
@@ -68,7 +70,7 @@ Every office named above is on this chart. Full text: [Government Charter](docs/
 Emperor (you) —— Approval (major matters need your red ink; no proxy, no default, no auto-approve)
   │
   │ Every incoming message is triaged first (the "Crown Prince" channel; no office is created)
-  ↓ Chitchat and simple questions are answered directly — no task, no pipeline; real tasks get a type and a scale tier (light / medium / heavy) first
+  ↓ Chitchat and simple questions are answered directly — no task, no pipeline; real tasks answer three questions in one triage before entering: which stage, what approval, how heavy
 Grand Secretariat (cross-project · three Secretaries · drafts only, never executes)
   │  Outputs an "edict": the decision + routing + whether to ask for approval
   │  Three levels — memorandum / deliberation / countersign · ballots drafted mutually blind · dissent preserved verbatim
@@ -78,7 +80,7 @@ Three Departments + Six Ministries (outside the Secretariat · the administratio
   Zhongshu: turns edicts into "memorials" (task contract / design / acceptance criteria)
   Menxia: vetoes edicts + its officers review deliverables
   Shangshu: Puye = the current workspace's session model (Shangshu Ling = the scheduler script, permanently vacant)
-    └─ Six Ministries (each workspace's functional partitions): Personnel / Revenue / Rites / War / Justice / Works
+    └─ Six Ministries (each leads and joins by processing stage): Personnel / Revenue / Rites / War / Justice / Works
 Censorate (cross-project · independent)
   Chayuan investigating censors: patrol the six ministries · find missed work, overreach and evidence problems · report with evidence
   Taiyuan censors: post-release spot checks · archive audits · close cases after independent re-verification
@@ -94,13 +96,13 @@ Investigation Office (cross-project · direct · external fact-checking): time-s
 | Office | Actual counterpart | Key constraint |
 |---|---|---|
 | Emperor | The user | Approval power is exclusive; no proxy |
-| Crown Prince Triage (no office) | Up-front triage: task type and scale tier | Chitchat never enters the pipeline; real tasks only; when in doubt, go lighter |
+| Crown Prince Triage (no office) | Up-front triage: which stage, what approval, how heavy — answered in one pass | Chitchat never enters the pipeline; real tasks only; when in doubt, go lighter |
 | 3 Secretaries | Three independent drafting agents (or one agent, three perspectives) | Three prohibitions: never swallow dissent / never approve for the human / never execute while drafting |
 | Zhongshu Ling | Requirements-analyst role | Drafts the "how"; never decides the routing |
 | Shizhong | Independent-reviewer role | Vetoes edicts + reviews deliverables; never drafts |
 | Shangshu Ling | Task scheduler script | **Permanently vacant** — the title goes to the program, the judgment stays with agents and the human |
 | Puye | Current session model | Does the actual scheduling |
-| Six Ministers | Lead contracts of each functional partition | Countersign power (review ballots from their domain); never join the Secretariat |
+| Six Ministers | The contracts that lead by stage ([Functional Partition](docs/职能分区.md)) | Countersign power (review ballots from their stage); never join the Secretariat |
 | Chayuan Investigating Censor | Patrol-audit role | Inspect & report only; discovers → reports, may petition a veto |
 | Taiyuan Censor | Case-closure role | Post-release spot checks + archive audits + independent re-verification; recuses from all parties of the case |
 | Court of Judicial Review | Per-case fact verification | Verifies reported facts; cases touching the Secretariat/Chancellery go straight to the user |
@@ -111,11 +113,13 @@ Investigation Office (cross-project · direct · external fact-checking): time-s
 
 | Principle | One-liner | Institutional design |
 |---|---|---|
-| **Triage before ceremony** | Decide up front whether a request deserves the full pipeline; when in doubt, go lighter | Three scale tiers (light/medium/heavy); subagent quotas; no new resident processes |
+| **Triage before ceremony** | Decide up front whether a request deserves a full campaign — three questions: which stage, whose approval, how heavy; when in doubt, go lighter | Three questions in one triage; three scale tiers (light/medium/heavy); subagent headcount by urgency and consequence; no new resident processes |
+| **Dedicated procedures first, the fallback last** | A task with its own procedure takes that procedure; the fallback only catches what is left; one task, one tier, one trace | Four mutually exclusive tiers: eight stages, recurring procedures, skill procedures, the fallback |
+| **Review follows consequence** | The more an error would cost, the more review it gets; a light task whose errors are obvious gets none | Heavy tasks must pass fact verification and independent blind review; medium tasks self-check; light tasks are simply done |
 | **The drafter never approves** | AI may draft the proposal (piaoni); the choice always stays human (pihong) | The Grand Secretariat only produces paper; edicts touching global rules / irreversible ops / publishing / payment require human approval |
 | **The reviewer must not be the drafter** | Same-executor review must be labeled as such, never faked as independent | The same_tool principle: three blind-drafted ballots per deliberation, provenance honestly labeled |
 | **Officials flow like water, clerks stand like rock** | Agents with judgment serve only for the duration of a task; judgment-free programs just follow the rules | Scheduler scripts ("clerks") are on call with zero discretion; officials materialize on demand, retire when done, leave archives behind |
-| **Three Departments are workflow, Six Ministries are functions** | The decision flow (draft → veto → execute) is orthogonal to functional partitions | Requests route to a ministry first, then run the pipeline |
+| **Three Departments are workflow, Six Ministries own stages** | The decision flow (draft → veto → execute) is orthogonal to the division by stage (each of the six ministries owns one) | Ask which stage the deliverable lands in, let that stage's ministry lead, then run the pipeline |
 | **Institutional memory crosses projects; case files never do** | An official's craft travels with the office; a project's secrets stay home | Rules, fixes and shared skills live globally; facts from project A are structurally unable to leak into project B |
 | **Censors patrol, never garrison** | Auditing is periodic and mobile — never resident, never colluding, never a bottleneck | One censor patrols all six ministries by checklist: post-release spot check + weekly patrol + anomaly-triggered impeachment |
 | **Ancestral canon (risk rules)** | Law-making belongs to the user alone; external vs internal risks governed differently — external can only be defended, internal must be cured | Risk canon splits four powers (make/store/apply/audit); corrections leave a trace; violations always escalate, never silently patched |
@@ -124,9 +128,9 @@ Investigation Office (cross-project · direct · external fact-checking): time-s
 
 Three steps set the institution up; the fourth is optional. Start with files, and move a routine into code only once it runs smoothly.
 
-**Step 1: Triage first.** Add one line to your tool's entry file (AGENTS.md / CLAUDE.md / system prompt): triage first — answer chitchat directly; for real tasks, read the [government charter](docs/官制总纲.md) to route and the [task workflow](docs/任务承载流程.md) to size.
+**Step 1: Triage first.** Add one line to your tool's entry file (AGENTS.md / CLAUDE.md / system prompt): triage first, answering three questions — answer chitchat directly; for real tasks, use the [government charter](docs/官制总纲.md) for which stage (who leads, who joins) and what approval (whether your red ink is needed), and the [task workflow](docs/任务承载流程.md) for how heavy and which procedure it hits.
 
-**Step 2: Contracts and routing.** Copy [`docs/职能分区.md`](docs/职能分区.md) and adapt the table to your work types (example: Personnel = memory & rules, Revenue = knowledge retrieval, Rites = writing, War = development, Justice = testing & audit, Works = infrastructure; start with two or three — no need to fill all six). Then drop the contracts from [`templates/`](templates/) into your agents/ directory (most AI tools support "role files / subagent definitions").
+**Step 2: Contracts and stages.** Copy [`docs/职能分区.md`](docs/职能分区.md) and adapt the ministries' stage table to your work: first list the stages your work passes through from arrival to filing (record-keeping, looking things up, writing, building, pushing forward, acceptance), then name one ministry to lead each stage (example: Personnel = records & rules, Revenue = in-house material, Rites = writing & outward communication, War = long-haul pushes, Justice = verification, Works = building & maintenance; start with two or three — no need to fill all six). Then drop the contracts from [`templates/`](templates/) into your agents/ directory (most AI tools support "role files / subagent definitions").
 
 **Step 3: Memory files.** Set up five files — ledger, workspace card, preferences table, status table, pitfalls — using the line formats in [`templates/records-template.md`](templates/records-template.md). What was done goes in the ledger; the workspace's current rules go in its card; rules and prohibitions go in the preferences table; current values such as plans and accounts go in the status table; mistakes and their fixes go in the pitfalls table. One kind of knowledge, one home.
 
@@ -137,7 +141,7 @@ Three steps set the institution up; the fourth is optional. Start with files, an
 | [`reference/governance/`](reference/governance/README.md) | Eight-stage registry, ballot checks, file locks, oversight case files, version-bound regression, post-release spot checks |
 | [`reference/llm-wiki/`](reference/llm-wiki/README.md) | The LLM-Wiki engine: clip sources, compile topic pages, query threads, six checks |
 | [`reference/state-hooks/`](reference/state-hooks/README.md) | State-layer hooks: catch the user's words, record on the spot, hot-refresh across windows |
-| [`reference/workflows/`](reference/workflows/README.md) | The task-workflow definition (triage, three scale tiers, routing by task type) |
+| [`reference/workflows/`](reference/workflows/README.md) | The general fallback procedure's definition (three triage questions, three scale tiers, routing by task type; used only when no dedicated procedure applies) |
 
 The government builds no new execution machinery. Everything in the first three steps maps onto something you already have:
 
@@ -167,7 +171,8 @@ How to choose: if you want orchestration and a dashboard that run the moment the
 ## Engineering Tips
 
 - **Lightweight approval**: auto-escalate edicts to must-approve via keyword/operation detection (delete, production, secrets, publishing, payment) — Emperor's mixed mode works this way. Note: keyword detection is a guardrail, not judgment; "no keyword hit" never means "no approval needed".
-- **Triage first**: route messages before anything else (chitchat gets direct answers, real requests enter the pipeline) so everyday conversation doesn't trigger the full court ceremony.
+- **Triage first**: route messages before anything else, answering three questions (chitchat gets direct answers, real requests enter the pipeline) so everyday conversation doesn't trigger the full court ceremony.
+- **Dedicated procedures first**: a task that already has its own procedure takes it — don't wrap a general procedure around it; the fallback only catches what is left, and one task leaves its trace in one place.
 - **No need to write the pipeline program from scratch**: [`reference/governance/`](reference/governance/README.md) turns the eight stages, ballot checks, version-bound regression and post-release sampling into registry interfaces — wire them to your own tools.
 
 ## Documentation
@@ -177,12 +182,12 @@ The full documents live in `docs/` and are currently Chinese-only.
 **The institution**
 
 - [Government Charter](docs/官制总纲.md) — the complete system: edicts vs. memorials, approval red lines, anti-degradation clauses, the office-name table
-- [Functional Partition](docs/职能分区.md) — the Six Ministries routing table: duties, acceptance and red lines per ministry
+- [Functional Partition](docs/职能分区.md) — the Six Ministries own stages: for each stage a task passes through, which ministry leads, which join, and what is accepted
 - [Workspace Enrollment](docs/工作区官制接入.md) — how a workspace is enrolled, what each ministry's patrol checks, how to initialize and undo
 
 **Running tasks**
 
-- [Task Workflow](docs/任务承载流程.md) — triage and three scale tiers, load-shedding terms, the eight stages with trace reconciliation, locked test banks and gates
+- [Task Workflow](docs/任务承载流程.md) — the three triage questions (stage, approval, scale), dedicated procedures before the fallback, load-shedding terms, the eight stages with trace reconciliation, locked test banks and gates
 - [Development & Acceptance](docs/开发与验收流程.md) — stage responsibilities, the minimal loop, confidence boundaries for replies and retrieval
 - [Execution Registry](docs/官制执行说明.md) — registry entries and record fields: ballots, intake, oversight case files, acceptance binding
 - [Shared Execution Convention](docs/共用执行约定.md) — starting and handing off, automatic wrap-up, cross-workspace resources, permissions and memory sync
@@ -203,6 +208,7 @@ The full documents live in `docs/` and are currently Chinese-only.
 
 ## Changelog
 
+- **2026-12-21 (v0.4)**: The government charter consolidated. ① The Government Charter is now the single top-level law, with a new section 14 recording the consolidation; ② the Six Ministries move from assignment by task type to leading and joining by processing stage — the Functional Partition is rewritten: wherever the deliverable lands, that stage's ministry leads and owns the result, and the Department of State only schedules; ③ up-front triage becomes three questions in one pass — which stage, what approval, how heavy — with the three scale tiers and the heavy task's mandatory review folded into the Grand Secretariat's triage: whatever procedure a heavy task runs, it must pass fact verification and independent blind review, and subagent headcount follows urgency and consequence; ④ the execution layer becomes four mutually exclusive tiers with dedicated procedures first and the fallback last — one task, one tier, one trace: the Task Workflow is rewritten with the four-tier routing table and a section on the fallback procedure, and `reference/workflows` is renamed the general fallback (triage checks for a dedicated procedure first and redirects when it finds one); ⑤ the Execution Registry, Workspace Enrollment, Shared Execution Convention, the Censorate and chief-secretary contracts, and the reference implementations' skeleton documents and READMEs are synced; "How a Task Flows", the full chart, the office-mapping table, Core Principles, Quick Start and the FAQ are synced in both languages.
 - **2026-12-11**: README rewritten end to end, with the Chinese and English versions now sharing one structure. "How a Task Flows" leads the page — triage, three scale tiers, load-shedding terms and the eight stages; the full chart is now identical, character for character, to the Government Charter; the reference-implementation count is corrected from three to four (four have shipped since 2026-12-09); the comparison table is rebuilt without star counts or negative marks against unverified projects, citing other projects only as checked that day; the English README gains Documentation and Changelog sections.
 - **2026-12-10**: The full chart and office-mapping table (both languages) gained the triage step at the very start; Quick Start begins with triage; Development & Acceptance synced the "test in a fresh clone before release" paragraph added on 2026-12-09; the reference README states which three kinds of content were not included.
 - **2026-12-09 (v0.3)**: Added `reference/` (the eight-stage workflow program, the LLM-Wiki engine and the state-layer hooks — pure-standard-library Python, with tests); added the Task Workflow (triage and three scale tiers, load-shedding terms, the eight stages with trace reconciliation, locked test banks and gates); filled in six full documents (Execution Registry, Shared Execution Convention, Development & Acceptance, Workspace Enrollment, Weekly Report, Friday Self-Check) and the Memory File Formats; added the Court of Judicial Review and Taiyuan contracts; rewrote the Memory Charter for Memory system 2.0 (five files, one kind of knowledge each; history editing merged; LLM-Wiki in four steps; the state layer records on the spot); synced the charter (scale decided at triage, load-shedding terms, the Investigation Office's collision rulings and readiness checks, the memory section rewritten, two new sections on registry entry points and the task workflow); rewrote the Hanlin contract and the memory line-format template for merged history editing; corrected outdated wording in two templates to match the current charter (the risk canon's priority order and the sixth step of its operating loop; the chief secretary's authorization checks and where vetoes belong), added a sample-entry table to the risk-canon template and synced the charter's risk-canon section; READMEs synced in both languages.
@@ -220,7 +226,10 @@ Residency means: ever-dirtier context (cross-project contamination), anchor fixa
 Yes. The Three Departments become three phases of the same model (analyze → blind cross-review → execute); the three-ballot deliberation becomes multiple independent generations by the same model (label provenance honestly).
 
 **Q: Does everything have to run the eight stages?**
-No. Triage first: chitchat gets a direct answer, light tasks are simply done, medium tasks are done in one pass, and only heavy tasks run the eight stages. The institution carries its own load-shedding terms — subagent quotas, no new resident processes, a cap on ledger lines — because ceremony creep is exactly how systems like this die.
+No. Triage first answers three questions: chitchat gets a direct answer, light tasks are simply done, medium tasks are done in one pass, and only heavy tasks run the full procedure. A task with its own procedure takes it — only program changes run the eight stages, and only medium and heavy tasks with no dedicated procedure fall through to the fallback. The institution carries its own load-shedding terms — subagent headcount by urgency and consequence, no new resident processes, a cap on ledger lines — because ceremony creep is exactly how systems like this die.
+
+**Q: Are the Six Ministries divided by kind of work?**
+No — by the stage of handling it. A task passes through record-keeping, looking things up, writing, building and acceptance from arrival to filing; wherever the deliverable lands, that stage's ministry leads and owns the result, and the other ministries involved step in at their own stages. So building a tool belongs to Works (the deliverable is a tool) with Rites joining only at the writing stage; pushing a long-haul project belongs to War. Dividing by type fails because types cannot be enumerated — an unrecognised type has no ministry to go to; dividing by stage, an unrecognised stage simply goes to the user to pick one.
 
 **Q: Is the reference implementation the whole of the author's live setup?**
 No. The four sets come from one working environment; they are a runnable reference, not a general product. The author's retrieval program, locked test banks and gate program, and personal wiki pages are not included; each directory's README lists its differences from the live version by category.

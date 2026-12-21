@@ -1,6 +1,6 @@
 /* zcode-workflow
-description: 全任务类型通用总纲工作流：开工分诊 → 按角度勘察取证 → 关键论断独立核对 → 主办按类型执行（评估调研/开发新建/修复/资料整理/创作写作/周期事务/通用路由）→ 独立审读 → 修订定稿交付。
-whenToUse: 经用户拍板的默认任务承载总纲（2026-11-16）：有一定规模的任务默认用本工作流承载，全工作区通用。入参 task=任务原文（必填），focus=侧重或补充指示（可选），approvedPlan=已批准方案续跑（可选，2026-12-05 增）。会话未注册工作流工具时，由主会话按本文件拓扑用子智能体执行同一流程。
+description: 官制下属·无专属 SOP 时的通用兜底办差流（开工分诊三问合一 → 按角度勘察取证 → 关键论断事实回核（重任务）→ 主办按类型执行 → 独立盲审（重任务）→ 修订定稿交付）
+whenToUse: 仅当任务未命中任何专属 SOP 时调用（用户 2026-12-17 拍板）。先逐级查：1 级受控公共程序或规则改造走开发与验收规程的八阶段；2 级周期事务走各自的专规；3 级业务技能规程（做原型、画思维导图、写小说这类）。都没命中才用本工作流兜底，命中专属 SOP 的任务不得再叠套本工作流。适用于无专属 SOP 覆盖的开放性中或重任务（如外部文档审读、跨资料深度评估、未定型选型调研）；小任务与明确动作指令直接执行。入参 task 为任务原文（必填），focus 为侧重或补充指示（可选），approvedPlan 为已批准方案续跑（可选，2026-12-05 增）。会话未注册工作流工具时，由主会话按本文件拓扑用子智能体执行同一流程。
 args:
   task:
     type: string
@@ -18,10 +18,11 @@ args:
     description: 用户已批准的方案文件路径或批准摘要；非空时表示方案已获批，主办直接进入实施与自测，不再停在 pendingApproval
 */
 
-// 全任务类型总纲工作流（用户 2026-11-16 拍板：「所有任务都能在里面有相应处理」的默认承载）
-// 拓扑：开工分诊 → 按角度勘察取证 → 关键论断独立核对（按需）→ 主办按类型执行 → 独立审读（按需）→ 修订定稿交付
+// 通用兜底办差流 standard-protocol（2026-11-16 立；用户 2026-12-17 拍板：降为官制下属，只在无专属 SOP 时兜底，不再称「全局任务总纲」）
+// 工位对应官制：内阁分拣（问环节、问授权、问规模，三问合一）→ 户部/探查司勘察 → 给事中事实回核（重任务强制）→ 牵头部主办 → 门下省独立盲审（重任务强制）→ 定稿
+// 拓扑：开工分诊 → 按角度勘察取证 → 关键论断事实核对（重任务强制）→ 主办按类型执行 → 独立盲审（重任务强制）→ 修订定稿交付
 // 评估类分支 2026-11-16 已实测跑通（一次评估调研任务）；其余类型分支已定义、待首例实测后修订
-// 注：工作流不代写台账与释放占用；本区若有自己的收尾链（工作区占用登记与任务收尾），由主会话按区规则收尾
+// 注：工作流不代写台账与释放占用；本区若有自己的收尾链（占用登记与任务收尾），由主会话按区规则收尾
 
 interface Claim {
   /** 一句话事实论断，可被独立核对 */
@@ -58,22 +59,28 @@ interface GroupConfirmation {
 interface Triage {
   /** 任务类型，决定主办执行段的路由 */
   taskType: "评估调研" | "开发新建" | "修复" | "资料整理" | "创作写作" | "周期事务" | "通用";
-  /** 规模（按用户级 AGENTS.md 2026-11-30 减负条款判定）：重=只有改公共程序并发布上线、动权限、跨工作区，或涉公司区、敏感数据；只满足其余硬信号=中；都不满足=轻。轻与中都跳过独立核对与审读，中只派 1 名勘察员 */
+  /** 规模（三档并入官制内阁分拣，口径见《官制总纲》第十四节）：重=只有改受控公共程序并发布上线、动权限、跨工作区，或涉公司区、敏感数据；只满足其余硬信号=中；都不满足=轻。重任务强制事实回核与独立盲审，中只派 1 名勘察员，轻不派 */
   scale: "轻" | "中" | "重";
   /** 当前工作区必须遵守的关键规则（含文件与位置） */
   workspaceRules: string[];
-  /** 结论会被当作事实依据时为 true（触发独立核对） */
+  /** 结论会被当作事实依据时为 true（供分诊说明与主办参考，不单独触发核对员）；核对员只在重任务时派，中、轻任务不派 */
   needsVerification: boolean;
-  /** 成稿交付给用户时为 true（触发独立审读） */
+  /** 成稿交付给用户时为 true（供分诊说明与报告引用，不单独触发审读员）；审读员只在重任务时派，中、轻任务不派 */
   needsIndependentReview: boolean;
   /** 本区规则要求方案先经用户批准再实施时为 true（开发/修复类关注） */
   needsApproval: boolean;
-  /** 勘察/盘点角度（重任务 2-4 个，中任务 1 个，轻任务 0-1 个；每角度派一名勘察员；评估类=各利益相关侧，开发/修复类=需求现状/代码根因/自测手段等） */
+  /** 勘察/盘点角度（名额按轻重缓急给——用户 2026-12-18：重任务的错误后果严重，复核给足，2-4 个；中任务 1 个；轻任务 0 个；每角度派一名勘察员；评估类=各利益相关侧，开发/修复类=需求现状/代码根因/自测手段等） */
   surveyAngles: string[];
   /** 分诊说明：为什么这样路由，两三句 */
   plan: string;
-  /** 用量预估（2026-12-05 起试行）：一句话写预计派几个子代理、各做什么、合计 token 量级；主会话收尾时在台账完成行写实际用量作对照 */
+  /** 用量预估（2026-12-05 起，用户批复，试行两期）：一句话写预计派几个子代理、各做什么、合计 token 量级；主会话收尾时在台账完成行写实际用量作对照 */
   usageEstimate: string;
+  /** 牵头部（2026-12-17 起按六部环节标注）：交付物所在环节的部，对结果负责。吏=分工记档与典章，户=库内数据素材与核源，礼=文书表达，兵=推进攻坚，刑=审查验证，工=制作建造维护；库外时效查证归探查司 */
+  leadDepartment: string;
+  /** 介入部：除牵头部外，其余按自己的环节介入把关的部；没有就给空数组 */
+  involvedDepartments: string[];
+  /** 命中专属 SOP 时填其名称（如「开发与验收规程的八阶段」「周报专规」「原型制作规程」）；确认无专属 SOP 覆盖、应由本兜底办差流承载时写空串 */
+  dedicatedSop: string;
 }
 
 interface Deliverable {
@@ -121,7 +128,7 @@ interface WorkflowReport {
 
 const task = typeof args.task === "string" ? args.task : "";
 const focus = typeof args.focus === "string" ? args.focus : "";
-// 2026-12-05 增（用户批复）：方案获批后的续跑入参。非空＝方案已获批，主办直接实施并自测，不再停在待批。
+// 2026-12-05（用户批复）：方案获批后的续跑入参。非空＝方案已获批，主办直接实施并自测，不再停在待批。
 const approvedPlan = typeof args.approvedPlan === "string" ? args.approvedPlan.trim() : "";
 
 /** 取证据位置中的文件路径（去掉可能存在的 :行号 后缀；容忍 Windows 盘符冒号） */
@@ -147,16 +154,34 @@ for (const f of ruleCandidates) {
 }
 const triage = await agent("开工分诊员", {
   system:
-    "你是开工分诊员，先定位规则再分诊任务。只写实际读到的内容，没读到的规则不要编；分诊拿不准时按用户级 AGENTS.md 的减负条款宁可判轻，并把拿不准的地方写进 plan。遇到任务描述矛盾或无法理解时直接说明并给出最可能的两种理解，不硬猜。",
+    "你是开工分诊员，先定位规则再分诊任务。只写实际读到的内容，没读到的规则不要编。本工作流是无专属 SOP 时的通用兜底办差流：先核任务有没有命中专属 SOP（受控公共程序或规则改造走开发与验收规程的八阶段；周期事务走各自的专规；业务产线走业务技能规程），命中了就把 dedicatedSop 写成该 SOP 的名称，由工作流直接改道，不往下勘察起草；确认没命中才继续分诊。分诊拿不准时按官制的规模三档宁可判轻，并把拿不准的地方写进 plan。遇到任务描述矛盾或无法理解时直接说明并给出最可能的两种理解，不硬猜。",
 }).ask<Triage>(
   `你做两件事：开工定位 + 任务分诊。
 【第一步 开工定位】当前工作区存在以下规则/记忆文件：${presentRules.join("、") || "（均不存在，按通用规范处理）"}。用你的文件工具读它们（PROGRESS.md 只读末尾约 40 行；AGENTS.md 与 MEMORY.md 全读），提取：本区对这类任务必须遵守的关键规则（写进 workspaceRules，注明文件与位置）、当前在办/占用情况、与任务相关的历史决定。需要补充定位时可用本工作区配置的知识库检索入口（命令行写法见本区规则；没有就跳过检索这一步）。
-【第二步 分诊】任务原文：${task}${focus === "" ? "" : `\n侧重：${focus}`}${approvedPlan === "" ? "" : `\n已批准方案（用户已批准；needsApproval 仍按本区规则如实判定，主办会按该方案直接实施，不再重出方案）：${approvedPlan}`}
-给出 Triage：taskType 七选一（评估调研/开发新建/修复/资料整理/创作写作/周期事务/通用）；scale 按五条硬信号判定（2026-11-30 减负条款）——①结论会被记录/引用/当作事实依据；②成稿交付用户；③改公共程序、发布、权限或跨工作区；④预计改动≥3个文件或需正式台账登记；⑤涉公司区或敏感数据；满足③或⑤为重；只满足①②④为中；全不满足为轻。宁可判轻，判重要在 plan 里写明凭哪一条；surveyAngles 重任务 2-4 个、中任务 1 个、轻任务 0-1 个（评估类=各利益相关侧；开发/修复类=需求与现状/相关代码与根因/仓库自测手段等；每个角度一句话）；needsVerification（结论会被当作事实依据→true）；needsIndependentReview（成稿交付给用户→true）；needsApproval（本区规则要求方案先经用户批准，如本区有方案先批的 SOP→true）。plan 两三句说明路由理由。usageEstimate 写一行用量预估：预计派几个子代理、各做什么、合计 token 量级（示例「1 个审读员，约 100 万 token」）；不派子代理就写「0 个子代理，主会话单遍」。`,
+【第二步 分诊（内阁三问合一）】任务原文：${task}${focus === "" ? "" : `\n侧重：${focus}`}${approvedPlan === "" ? "" : `\n已批准方案（用户已批准；needsApproval 仍按本区规则如实判定，主办会按该方案直接实施，不再重出方案）：${approvedPlan}`}
+先答「有没有专属 SOP」：逐级查 1 级受控公共程序或规则改造（开发与验收规程）、2 级周期事务专规、3 级业务技能规程；命中则 dedicatedSop 写其名称，未命中写空串。命中时其余各项从简：leadDepartment 仍按环节写（改走专属 SOP 同样要定牵头部），involvedDepartments 给空数组，taskType 与 scale 照实填，surveyAngles 给空数组，plan 首句写明应改走哪条 SOP。
+再答「问环节」：leadDepartment 按六部环节写牵头部——交付物落在哪一环，那一环的部牵头并对结果负责（吏=分工记档与典章，户=库内数据素材与核源，礼=文书表达，兵=推进攻坚，刑=审查验证，工=制作建造维护；库外时效查证归探查司）；involvedDepartments 列其余按环节介入的部，没有给空数组。
+再答「问授权」：只作提示写进 plan——单部常规事＝密揭、跨部常规协同＝阁议，直达办理；凡触必批红线（改全局规则、不可逆操作、对外发布、付费/开通资源）＝会签，须 用户 朱批，未批不动手。
+最后答「问规模」：scale 按五条硬信号判定（①结论会被记录/引用/当作事实依据；②成稿交付用户；③改受控公共程序、发布、权限或跨工作区；④预计改动≥3个文件或需正式台账登记；⑤涉公司区或敏感数据）——满足③或⑤为重；只满足①②④为中；全不满足为轻。宁可判轻，判重要在 plan 里写明凭哪一条。
+一并给出：taskType 七选一（评估调研/开发新建/修复/资料整理/创作写作/周期事务/通用）；surveyAngles 按轻重缓急给名额：重任务的错误后果严重、复核要给足，给 2-4 个；中任务 1 个；轻任务 0 个（评估类=各利益相关侧；开发/修复类=需求与现状/相关代码与根因/仓库自测手段等；每个角度一句话）；needsVerification（结论会被当作事实依据→true）；needsIndependentReview（成稿交付给用户→true）；这两项只作说明，派不派核对员与审读员只看规模（重任务恒派，中、轻任务不派）；needsApproval（本区规则要求方案先经用户批准→true）。plan 两三句说明路由理由。usageEstimate 写一行用量预估：预计派几个子代理、各做什么、合计 token 量级（示例「1 个审读员，约 100 万 token」）；不派子代理就写「0 个子代理，主会话单遍」。`,
 );
-// 2026-11-30 减负：只有重任务才派独立核对员与独立审读员；中任务只带 1 名勘察员。
+// 专属 SOP 优先、兜底流殿后（2026-12-17）：分诊认定命中专属 SOP 就改道，不勘察、不起草，留痕归那条 SOP。
+if (triage.dedicatedSop !== "") {
+  log(`本任务命中专属 SOP「${triage.dedicatedSop}」，不走兜底办差流，请主会话改走该专属 SOP。`);
+  const routed: WorkflowReport = {
+    conclusion: `本任务命中专属 SOP「${triage.dedicatedSop}」，未走兜底办差流：应由${triage.leadDepartment === "" ? "牵头部" : triage.leadDepartment}牵头改走该专属 SOP，按它的唯一留痕位置登记，不落 protocol-runs/ 分诊摘要。`,
+    findings: [],
+    verified: [`开工分诊已读当前工作区规则文件（${presentRules.join("、") || "均不存在，按通用规范"}）`],
+    notCovered: ["命中专属 SOP，本工作流未勘察、未起草；改走该专属 SOP 承载"],
+  };
+  return routed;
+}
+// 2026-11-30 减负（2026-12-17 并入官制内阁分拣）：只有重任务才派独立核对员与独立审读员；中任务只带 1 名勘察员。名额按轻重缓急给（用户 2026-12-18）：重任务的错误后果严重，勘察与核对给足，不按「3 个名额」压缩；轻任务不派。
 const heavy = triage.scale === "重";
-log(`分诊：${triage.taskType}·${triage.scale}，${triage.surveyAngles.length} 个勘察角度；独立核对=${heavy && triage.needsVerification ? "要" : "否"}，独立审读=${heavy && triage.needsIndependentReview ? "要" : "否"}；已批准方案=${approvedPlan === "" ? "无" : "有（主办直接实施）"}。${triage.plan} 用量预估：${triage.usageEstimate}（实际用量由主会话在台账完成行对照填写）。`);
+// 重任务的两道复核是强制的（2026-12-17 并入官制的口径）；中、轻任务不派核对员与审读员（中任务至多 1 名只读勘察子代理、主办自查），所以门控只认规模，不看「结论作事实依据」「成稿交付」两个开关。
+const factCheck = heavy;
+const blindReview = heavy;
+log(`分诊：${triage.taskType}·${triage.scale}，牵头 ${triage.leadDepartment}，介入 ${(triage.involvedDepartments.length > 0 ? triage.involvedDepartments : ["无"]).join("、")}；${triage.surveyAngles.length} 个勘察角度；事实回核=${factCheck ? "要" : "否"}，独立盲审=${blindReview ? "要" : "否"}；已批准方案=${approvedPlan === "" ? "无" : "有（主办直接实施）"}。${triage.plan} 用量预估：${triage.usageEstimate}（实际用量由主会话在台账完成行对照填写）。`);
 
 phase("按角度勘察与取证");
 // 合流点：主办执行与结论合成需要全部角度的盘点结果
@@ -172,8 +197,9 @@ const surveys = await Promise.all(
 );
 
 phase("独立核对关键论断");
+// 工位：给事中（刑部环节）事实回核——重任务强制，逐条回读关键论断的原文与行号。
 const allClaims = surveys.flatMap((s) => s.claims);
-const loadBearing = heavy && triage.needsVerification ? allClaims.filter((c) => c.loadBearing) : [];
+const loadBearing = factCheck ? allClaims.filter((c) => c.loadBearing) : [];
 // 同一证据文件的论断由一名核对员一次性回读复核；不同文件互相独立、并行核对
 const groups: Array<{ file: string; claims: Claim[] }> = [];
 for (const c of loadBearing) {
@@ -186,9 +212,9 @@ for (const c of loadBearing) {
   }
 }
 log(
-  heavy && triage.needsVerification
+  factCheck
     ? `共 ${allClaims.length} 条论断，${loadBearing.length} 条关键论断按 ${groups.length} 个证据文件分组独立核对`
-    : `共 ${allClaims.length} 条论断；分诊判定无需独立核对（非重任务或产物不作事实依据）`,
+    : `共 ${allClaims.length} 条论断；非重任务，按并入官制的减负分级不派独立核对`,
 );
 const checkedGroups = await Promise.all(
   groups.map(async (g, gi) => {
@@ -227,6 +253,7 @@ const director = agent("主办员", {
 const deliverable = await director.ask<Deliverable>(
   `任务：${task}${focus === "" ? "" : `\n侧重：${focus}`}${approvedPlan === "" ? "" : `\n已批准方案（用户已批准，直接据此实施，不重新出方案）：${approvedPlan}`}
 分诊结果：${JSON.stringify(triage)}
+六部环节：牵头 ${triage.leadDepartment} 对结果负责，介入 ${(triage.involvedDepartments.length > 0 ? triage.involvedDepartments : ["无"]).join("、")} 在各自环节把关。本工作流是无专属 SOP 时的兜底办差流，不与任何专属 SOP 叠套。
 勘察汇总：
 ${surveys.map((s, i) => `【角度${i + 1}·${triage.surveyAngles[i]}】${s.summary}`).join("\n")}
 已核对论断（${checkedClaims.length} 条，注意区分 status）：${JSON.stringify(checkedClaims.map((c) => ({ claim: c.claim.claim, evidence: c.claim.evidence, status: c.confirmation.holds, note: c.confirmation.note })))}
@@ -241,8 +268,9 @@ ${surveys.map((s, i) => `【角度${i + 1}·${triage.surveyAngles[i]}】${s.summ
 );
 
 phase("请没看过草稿的人挑毛病");
+// 工位：门下省侍中独立盲审——重任务强制；同工具分阶段执行时如实视为 same_tool。
 let critique: Critique | undefined;
-if (heavy && triage.needsIndependentReview) {
+if (blindReview) {
   critique = await agent("独立审读员").ask<Critique>(
     `只凭下面这份交付物草稿的文本挑毛病。不要核对事实（已有专人核对），不要修改任何文件，全部用中文；宁可挑剔不可客套：
 1. 哪些结论或判断在文本内部缺支撑、前后矛盾或夸大？（problems）
@@ -261,7 +289,7 @@ ${JSON.stringify(critique)}`,
     )
   : deliverable;
 await artifact.markdown("deliverable", finalDeliverable.draft, {
-  title: "总纲交付物",
+  title: "兜底办差流交付物",
   description: finalDeliverable.summary,
   primary: true,
 });
@@ -297,18 +325,18 @@ const result: WorkflowReport = {
   verified: [
     `开工分诊已读当前工作区规则文件（${presentRules.join("、") || "均不存在，按通用规范"}）`,
     `用量预估：${triage.usageEstimate}（实际用量由主会话在台账完成行对照填写）`,
-    ...(heavy && triage.needsVerification
+    ...(factCheck
       ? [`${checkedClaims.length} 条关键论断由独立核对员按 ${groups.length} 个证据文件回读原文逐条复核，${verifiedCount} 条证实`]
-      : ["分诊判定无需独立核对（非重任务或产物不作事实依据）"]),
-    ...(heavy && triage.needsIndependentReview
+      : ["非重任务，按并入官制的减负分级未派独立核对员（主办自查）"]),
+    ...(blindReview
       ? ["交付物经未参与起草的独立审读员挑毛病后修订定稿"]
-      : ["分诊判定无需独立审读"]),
+      : ["非重任务，按并入官制的减负分级未派独立审读员（主办自查）"]),
     ...finalDeliverable.selfCheck,
   ],
   notCovered: [
     ...surveys.flatMap((s) => s.notCovered),
     ...(finalDeliverable.pendingApproval ? ["方案待批准，未实施"] : []),
-    "工作流不代写台账与释放占用：若当前工作区有自己的收尾链（占用登记与任务收尾），主会话需按本区规则完成登记与收尾，并在台账任务行标注 standard-protocol 与分诊结论、在本区 .workspace-memory/protocol-runs/ 落一份分诊摘要（任务、分诊、交付物位置、用量预估及与实际用量的对照）（供本区治理对账）",
+    "工作流不代写台账与释放占用：若当前工作区有自己的收尾链（占用登记与任务收尾），主会话需按本区规则完成登记与收尾，并在台账任务行标注 standard-protocol（兜底办差流）与分诊结论（类型·规模·牵头部/介入部）、在本区 .workspace-memory/protocol-runs/ 落一份分诊摘要（任务、分诊、交付物位置、用量预估及与实际用量的对照）（供御史巡按对账；命中专属 SOP 的任务不走本工作流、不落该摘要，也不叠套）",
   ],
 };
 return result;
