@@ -1,6 +1,6 @@
 # agent-government-core · 官制核心底座包
 
-三省六部 AI 治理体系的核心包：开工三问分诊、六部管环节、四类批红红线、四级互斥路由、记忆活表与状态层钩子。纯 Python（3.8+，在 3.11 上测试）标准库，零第三方依赖，零 MCP 服务，零常驻进程——钩子只在事件发生时跑一下就退出。
+三省六部 AI 治理体系的核心包：开工三问分诊、六部管环节、四类批红红线、四级互斥路由、记忆活表与状态层钩子。纯 Python（3.11+）标准库，零第三方依赖，零 MCP 服务，零常驻进程——钩子只在事件发生时跑一下就退出。
 
 完整制度见仓库首页 [agent-government](https://github.com/Akao1/agent-government#readme)；本包内的制度正文在 [`references/docs/`](references/docs/官制总纲.md)，衙门契约在 [`references/contracts/`](references/contracts/grand-secretary.md)。
 

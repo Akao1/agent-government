@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 PACK = "gov-pack-ui-prototype"
-MIN_PYTHON = (3, 8)
+MIN_PYTHON = (3, 11)
 
 
 def py_version():

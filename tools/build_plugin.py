@@ -54,6 +54,7 @@ HOOK_EVENTS = {  # 宿主 → 钩子事件
 }
 INTERPRETERS = ["python3", "python", "py -3"]  # 依次回退；Windows 上 python3 常是商店空壳
 RULE_LIMIT = 8192
+MAX_PROMPTS = 3  # 反重力 suggestedPrompts 上限
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 # 各宿主清单允许的顶层字段（GP-02）
@@ -470,7 +471,20 @@ def validate_package(name, tree, with_hooks):
             errors.append("%s: %s 的 name=%r 与目录名不一致" % (name, rel, doc.get("name")))
         if not str(doc.get("version", "")).strip() or not str(doc.get("description", "")).strip():
             errors.append("%s: %s 缺 version 或 description" % (name, rel))
-        for key in ("logo", "skills", "hooks"):
+        # 反重力规范：logo 写相对插件目录的路径、不带 ./ 前缀；suggestedPrompts 最多 3 条（多的会被静默丢弃）
+        if "logo" in doc:
+            logo = str(doc["logo"])
+            if logo.startswith("./") or os.path.isabs(logo):
+                errors.append("%s: %s 的 logo %r 要写成相对插件目录的路径，不带 ./ 前缀" % (name, rel, logo))
+            if not exists_in(tree, logo):
+                errors.append("%s: %s 引用的 logo 不存在：%s" % (name, rel, logo))
+        prompts = doc.get("suggestedPrompts")
+        if prompts is not None:
+            if not isinstance(prompts, list) or not all(isinstance(p, str) and p.strip() for p in prompts):
+                errors.append("%s: %s 的 suggestedPrompts 要是非空字符串列表" % (name, rel))
+            elif len(prompts) > MAX_PROMPTS:
+                errors.append("%s: %s 的 suggestedPrompts 有 %d 条，超过上限 %d" % (name, rel, len(prompts), MAX_PROMPTS))
+        for key in ("skills", "hooks"):
             ref = doc.get(key)
             if isinstance(ref, str) and ref.startswith("./") and not exists_in(tree, ref[2:]):
                 errors.append("%s: %s 引用的 %s 不存在" % (name, rel, ref))

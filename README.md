@@ -166,7 +166,7 @@ python install.py verify && python install.py uninstall --core --pack all --targ
 
 `install.py` 是纯标准库脚本。核心包与每个衍生包都同时带 Antigravity、ZCode、Claude Code 三份清单：装进这三端是原生插件（核心包带三个钩子——会话启动注入活表、当场落账、回合收尾对账）；Cursor、DSH、Codex 是降级投递（规则文件与技能目录，不带钩子）。安装器不碰宿主自己的配置与插件登记，被覆盖的既有文件先备份，卸载按登记逐字节复原；`--dry-run` 先看要写什么。
 
-**核心包** [`plugins/agent-government-core/`](plugins/agent-government-core/README.md)：开工三问分诊、六部管环节、批红红线、四级路由的常驻瘦规则（≤8KB），五个制度技能，四套参考实现的运行时代码与钩子。纯 Python 标准库（3.8+，在 3.11 上测试），零第三方依赖，零常驻进程。
+**核心包** [`plugins/agent-government-core/`](plugins/agent-government-core/README.md)：开工三问分诊、六部管环节、批红红线、四级路由的常驻瘦规则（≤8KB），五个制度技能，四套参考实现的运行时代码与钩子。纯 Python 3.11+ 标准库，零第三方依赖，零常驻进程。
 
 **官方衍生包**（选装，用哪个装哪个；每个都是独立的三端插件包，不带常驻规则与钩子）：
 

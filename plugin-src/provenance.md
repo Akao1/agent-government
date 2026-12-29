@@ -5,7 +5,7 @@
 | 衍生包 | 源技能 | 收了什么 | 去掉了什么 | 改了什么 |
 |---|---|---|---|---|
 | `gov-pack-agent-spec` | `agent-behavior-spec` | `SKILL.md` 全文 | 无 | 无（逐字节同源） |
-| `gov-pack-prose-craft` | `novel-writing` 的去 AI 味配额部分 → `novel-de-ai`；`xhs-emotion-copy` → `xhs-seven-beat` | 句式配额、视角与杂质纪律、意象与节奏、史实纪律；七拍成稿法、标题句式、文笔四抓手、引用白名单 | 项目私径与双轨路由段；针对作者的称呼；站外博主的样本拆解文件（转述他人内容，不收） | ④机械自检由两个脚本改为逐条清单；⑥导出改为手工格式说明。附带的 `ai-flavor-examples.md`（作者自己的章节稿片段）与 `标题库与句式.md` 原样收入 |
+| `gov-pack-prose-craft` | `novel-writing` 的去 AI 味配额部分 → `novel-de-ai`；`xhs-emotion-copy` → `xhs-seven-beat` | 句式配额、视角与杂质纪律、意象与节奏、史实纪律；七拍成稿法、标题句式、文笔四抓手、引用白名单 | 项目私径与双轨路由段；针对作者的称呼；站外博主的样本拆解文件（转述他人内容，不收） | ④机械自检由两个脚本改为逐条清单；⑥导出改为手工格式说明。附带的 `ai-flavor-examples.md` 保留八类病灶的正反例结构，但例句一律改为架空化名与通用场景、逐句重写，不含任何成稿原句与专有人名、朝代地名（`tests/` 有用例守着）；`标题库与句式.md` 原样收入 |
 | `gov-pack-mindmap-sop` | `mindmap-sop` v1.1 | 五步 SOP、结构规则、验收清单、两份大纲模板、四个脚本 | 本机解释器路径、本地转写模型私径、坑表与共用区登记、针对作者的称呼 | `build_xmind.py` 逐字节同源；`render_png.py` 字体候选改为系统目录探测＋环境变量 `MINDMAP_FONT` / `MINDMAP_FONT_BOLD`；`xmind_open_check.py` 三个本机路径改为环境变量 `XMIND_EXE` / `MINDMAP_CHECK_DIR` 与常见安装位置探测；`xmind_to_outline.py`、`checklist.md` 称呼改为"用户"；`SKILL.md` 升 v1.2 通用版，录音转写改为通用口径。新增 `doctor.py` |
 | `gov-pack-ui-prototype` | `ui-prototype-sop` v2.3.0 | 六阶段 SOP、`aesthetic-dna.md`、`design-md-template.md`、`check_prototype.py` | 第三方设计技能的具名依赖与物理路径、品牌设计参考库、依赖第三方工具链的渲染包装脚本、针对作者的称呼 | `SKILL.md` 升 v2.4.0 通用版：设计类技能改为"宿主提供则用、没有就写明"，并沉淀一份不依赖任何技能的"通用界面底线"；`check_prototype.py` 去掉写死的审计脚本位置（只认 `--design-audit <目录>`）与解释器提示里的本机路径；`aesthetic-dna.md` 去称呼。新增 `doctor.py` |
 

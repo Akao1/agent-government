@@ -321,20 +321,32 @@ class GP09Details(Home):
                     self.assertEqual(json.loads(files[rel[0]])["name"], name)
 
     def test_with_native_agents_generates_dialect_contracts_with_resolving_links(self):
-        tools = {"claude": "Read, Grep, Glob, Bash", "antigravity": "read_file, grep_search, list_dir, run_command"}
+        # 反重力：YAML 列表工具名（只认它自己的工具名）＋ subagent/mainAgent 两行；Claude Code / ZCode：逗号分隔字符串
+        tools = {"claude": "tools: Read, Grep, Glob, Bash\n", "zcode": "tools: Read, Grep, Glob, Bash\n",
+                 "antigravity": "tools: [read_file, run_command, manage_task, search_web]\n"}
         for target, dialect in tools.items():
             with self.subTest(target=target):
                 home = self.fresh("agents-" + target)
                 rc, out = self.cli("install", "--core", "--target", target, "--with-native-agents", home=home)
                 self.assertEqual(rc, 0, out)
-                base = (home / (".claude/plugins/agent-government/" + CORE if target == "claude" else ".gemini/config/plugins/" + CORE))
+                root = {"claude": ".claude/plugins/agent-government/", "zcode": ".zcode/plugins/agent-government/",
+                        "antigravity": ".gemini/config/plugins/"}[target]
+                base = home / (root + CORE)
                 agents = sorted(p.name for p in (base / "agents").glob("*.md"))
                 self.assertEqual(len(agents), 7)
                 for path in (base / "agents").glob("*.md"):
                     text = path.read_text(encoding="utf-8")
                     self.assertTrue(text.startswith("---\nname: " + path.stem + "\n"), path)
-                    self.assertIn("tools: " + dialect + "\n", text)
+                    self.assertIn(dialect, text)
                     self.assertIn("description: ", text)
+                    front = text.split("---\n")[1]
+                    if target == "antigravity":
+                        self.assertIn("subagent: true\n", front)
+                        self.assertIn("mainAgent: false\n", front)
+                        self.assertNotIn("grep_search", front)
+                        self.assertNotIn("list_dir", front)
+                    else:
+                        self.assertNotIn("subagent", front)
                     import re
                     for link in re.findall(r"\]\(([^)\s]+)\)", text):
                         if link.startswith("http"):

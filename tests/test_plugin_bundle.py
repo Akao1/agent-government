@@ -212,6 +212,45 @@ class GP02Manifests(unittest.TestCase):
                 if rel in tree:
                     self.assertIsNone(pat.search(tree[rel].decode("utf-8")), "%s/%s 含邮箱或密钥样式" % (name, rel))
 
+    def test_logo_and_prompts_follow_antigravity_limits(self):
+        """反重力规范：logo 写相对插件目录的路径、不带 ./；suggestedPrompts 最多 3 条（第 4 条会被静默丢弃）。"""
+        for name, tree, _ in PACKAGES:
+            doc = json.loads(tree["plugin.json"].decode("utf-8"))
+            with self.subTest(package=name):
+                if "logo" in doc:
+                    self.assertFalse(doc["logo"].startswith("./"), "logo 不带 ./ 前缀")
+                    self.assertTrue(B.exists_in(tree, doc["logo"]), "logo 引用的文件不存在")
+                self.assertLessEqual(len(doc.get("suggestedPrompts") or []), 3)
+        core = json.loads(CORE_TREE["plugin.json"].decode("utf-8"))
+        self.assertEqual(core["logo"], "assets/logo.svg")
+        self.assertEqual(len(core["suggestedPrompts"]), 3)
+        broken = dict(CORE_TREE)
+        bad = json.loads(broken["plugin.json"].decode("utf-8"))
+        bad["logo"] = "./assets/logo.svg"
+        bad["suggestedPrompts"] = bad["suggestedPrompts"] + ["第四条会被静默丢弃"]
+        broken["plugin.json"] = json.dumps(bad, ensure_ascii=False).encode("utf-8")
+        errors = B.validate_package(B.CORE_DIR, broken, True)
+        self.assertTrue(any("logo" in e and "./" in e for e in errors), errors)
+        self.assertTrue(any("suggestedPrompts" in e and "超过上限" in e for e in errors), errors)
+        del bad["suggestedPrompts"]
+        bad["logo"] = "assets/missing.svg"
+        broken["plugin.json"] = json.dumps(bad, ensure_ascii=False).encode("utf-8")
+        self.assertTrue(any("logo 不存在" in e for e in B.validate_package(B.CORE_DIR, broken, True)))
+
+    def test_python_floor_is_uniform(self):
+        """最低 Python 版本与运行时代码实际用到的特性对齐：四处 MIN_PYTHON、衍生包声明与两版 README 都写 3.11。"""
+        floors = {"plugins/" + B.CORE_DIR + "/runtime/run_hook.py", "plugins/" + B.CORE_DIR + "/runtime/bootstrap.py",
+                  "packs/gov-pack-mindmap-sop/doctor.py", "packs/gov-pack-ui-prototype/doctor.py"}
+        for rel in floors:
+            text = (REPO / rel).read_text(encoding="utf-8")
+            self.assertRegex(text, r"MIN_PYTHON = \(3, 11\)", rel)
+        for pack in ("gov-pack-mindmap-sop", "gov-pack-ui-prototype"):
+            self.assertEqual(json.loads((REPO / "packs" / pack / "pack-meta.json").read_text(encoding="utf-8"))["requires"]["python"], "3.11")
+        self.assertIn("Python 3.11+", (REPO / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("Python 3.11+", (REPO / "README.en.md").read_text(encoding="utf-8"))
+        for path in list((REPO / "plugin-src").rglob("*.md")) + [REPO / "README.md", REPO / "README.en.md"]:
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"3\.8\+"), "还有地方写 3.8+：%s" % path
+
 
 # ---------- GP-03 常驻瘦规则 ----------
 
@@ -328,6 +367,19 @@ def env_without_xmind(tmp):
 
 
 class GP10Packs(unittest.TestCase):
+    # 例库只收架空化名与通用场景：作者旧稿里的专有人名、朝代地名一个都不能出现（防日后发书查重撞仓）
+    DRAFT_NAMES = ("沈纶", "张居正", "冯保", "山东司", "霍信", "杜横", "柴荣", "大周", "瓦桥关", "陈桥", "高梁河", "汴京", "霍家")
+
+    def test_prose_examples_carry_no_draft_names(self):
+        tree = [t for n, t, _ in PACKAGES if n == "gov-pack-prose-craft"][0]
+        for rel in sorted(tree):
+            if rel.endswith(TEXT_SUFFIX):
+                text = tree[rel].decode("utf-8")
+                for name in self.DRAFT_NAMES:
+                    self.assertNotIn(name, text, "%s 里还有旧稿专名 %s" % (rel, name))
+        examples = tree["skills/novel-de-ai/references/ai-flavor-examples.md"].decode("utf-8")
+        self.assertEqual(examples.count("\n## "), 8, "八类病灶的结构要保留")
+        self.assertIn("架空虚构", examples)
     def test_packs_name_no_third_party_skill(self):
         for name, tree, _ in PACKAGES[1:]:
             for rel in sorted(tree):

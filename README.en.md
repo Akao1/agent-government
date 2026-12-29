@@ -166,7 +166,7 @@ python install.py verify && python install.py uninstall --core --pack all --targ
 
 `install.py` is a pure-standard-library script. The core package and every pack carry three manifests at once — Antigravity, ZCode and Claude Code — so on those three they install as native plugins (the core brings three hooks: session-start injection of the live tables, recording on the spot, end-of-turn reconciliation); Cursor, DSH and Codex get a downgraded delivery (rule files and skill directories, no hooks). The installer never touches a host's own configuration or plugin registry; existing files it overwrites are backed up first and restored byte for byte on uninstall; `--dry-run` shows what would be written.
 
-**Core package** [`plugins/agent-government-core/`](plugins/agent-government-core/README.md): the resident thin rules (≤8KB) for triage with three questions, six ministries by stage, approval red lines and four-tier routing; five institutional skills; the runtime code of the four reference implementations and the hooks. Pure Python standard library (3.8+, tested on 3.11), zero third-party dependencies, no resident processes.
+**Core package** [`plugins/agent-government-core/`](plugins/agent-government-core/README.md): the resident thin rules (≤8KB) for triage with three questions, six ministries by stage, approval red lines and four-tier routing; five institutional skills; the runtime code of the four reference implementations and the hooks. Pure Python 3.11+ standard library, zero third-party dependencies, no resident processes.
 
 **Official packs** (optional — install only what you use; each is a standalone three-host plugin package with no resident rules or hooks):
 

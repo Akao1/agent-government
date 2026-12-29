@@ -17,7 +17,7 @@ v1.2 ｜ 范围＝需求、PRD 脑图；拿到素材先出初版，调整意见�
 
 ## 本技能依赖什么
 
-Python 3.8+（命令统一加 `-X utf8`）、Pillow（预览图）、pywin32 与 Pillow（XMind 实测，仅 Windows）、XMind 桌面端新版（能读写包里带 content.json 的格式）、中文字体（默认按平台常见位置找微软雅黑／黑体，可用环境变量 `MINDMAP_FONT`、`MINDMAP_FONT_BOLD` 指定字体文件）。`<技能目录>` 指本文件所在的目录。没装 XMind 时只做大纲、.xmind 与预览图三件套，跳过 XMind 实测并在交付说明里写明。
+Python 3.11+（命令统一加 `-X utf8`）、Pillow（预览图）、pywin32 与 Pillow（XMind 实测，仅 Windows）、XMind 桌面端新版（能读写包里带 content.json 的格式）、中文字体（默认按平台常见位置找微软雅黑／黑体，可用环境变量 `MINDMAP_FONT`、`MINDMAP_FONT_BOLD` 指定字体文件）。`<技能目录>` 指本文件所在的目录。没装 XMind 时只做大纲、.xmind 与预览图三件套，跳过 XMind 实测并在交付说明里写明。
 
 ## 第 0 步 开工：四件事自己定，不反问
 

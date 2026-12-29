@@ -11,7 +11,7 @@
   "verify_dir": "_核验/",
   "doctor": true,
   "requires": {
-    "python": "3.8",
+    "python": "3.11",
     "optional": ["Pillow", "pywin32", "XMind 桌面端", "中文字体"]
   }
 }

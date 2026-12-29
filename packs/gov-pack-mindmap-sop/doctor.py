@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 PACK = "gov-pack-mindmap-sop"
-MIN_PYTHON = (3, 8)
+MIN_PYTHON = (3, 11)
 SCRIPTS = Path(__file__).resolve().parent / "skills" / "mindmap-sop" / "scripts"
 
 

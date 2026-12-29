@@ -22,11 +22,10 @@
     "workflow",
     "chinese-government"
   ],
-  "logo": "./assets/logo.svg",
+  "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "按官制分诊这个任务：问环节、问授权、问规模",
     "初始化本工作区的官制记忆文件",
-    "跑一次官制体检，看哪些没就绪",
-    "这单任务走八阶段流程，先登记开工"
+    "跑一次官制体检，看哪些没就绪"
   ]
 }

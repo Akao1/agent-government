@@ -25,7 +25,7 @@ import sys
 sys.dont_write_bytecode = True
 
 EMPTY = "{}"
-MIN_PYTHON = (3, 8)  # 状态层脚本用到 f-string 与 pathlib 的 is_relative_to 等特性，低于此版本不自跑
+MIN_PYTHON = (3, 11)  # 与 reference/ 既有口径一致：runtime 里用到 is_relative_to、removeprefix 等 3.9+ 特性，官方下限 3.11，低于此版本不自跑
 CANDIDATES = ["python3", "python", "py -3"]  # 与 hooks.json 里 shell 型命令串的回退顺序一致
 HOSTS = ("zcode", "claude", "antigravity")
 EVENTS = {

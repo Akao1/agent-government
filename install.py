@@ -40,9 +40,11 @@ MARKET = "agent-government-local"
 SKIP_DIRS = ("__pycache__", ".mimosa", ".git")
 SKIP_SUFFIX = (".pyc", ".pyo")
 AGENT_CONTRACTS = ("grand-secretary", "investigator", "reviewer", "censor", "dali-reviewer", "historian", "case-recheck")
-# --with-native-agents 写进 agents/*.md 的工具名（按宿主方言；只是起点，可按宿主当前版本自行调整）
-NATIVE_TOOLS = {"claude": "Read, Grep, Glob, Bash", "zcode": "Read, Grep, Glob, Bash",
-                "antigravity": "read_file, grep_search, list_dir, run_command"}
+# --with-native-agents 写进 agents/*.md 的工具名。Claude Code / ZCode 是逗号分隔的字符串；
+# 反重力是 YAML 列表，且只认它自己的工具名（Read/Glob/Grep→read_file，Bash→run_command 与 manage_task，
+# WebSearch/WebFetch→search_web），并要求 subagent: true 与 mainAgent: false 才留在子代理侧。都是起点，可按宿主当前版本调整。
+NATIVE_TOOLS = {"claude": "Read, Grep, Glob, Bash", "zcode": "Read, Grep, Glob, Bash"}
+ANTIGRAVITY_TOOLS = ["read_file", "run_command", "manage_task", "search_web"]
 CATALOG = "__catalog__"
 
 
@@ -190,8 +192,12 @@ def relocate_contract_links(body):
 
 def native_agent(host, name, body):
     desc = first_paragraph(body)
-    front = "---\nname: %s\ndescription: %s\ntools: %s\n---\n\n" % (
-        name, json.dumps(desc, ensure_ascii=False), NATIVE_TOOLS[host])
+    if host == "antigravity":
+        front = "---\nname: %s\ndescription: %s\nsubagent: true\nmainAgent: false\ntools: [%s]\n---\n\n" % (
+            name, json.dumps(desc, ensure_ascii=False), ", ".join(ANTIGRAVITY_TOOLS))
+    else:
+        front = "---\nname: %s\ndescription: %s\ntools: %s\n---\n\n" % (
+            name, json.dumps(desc, ensure_ascii=False), NATIVE_TOOLS[host])
     return (front + relocate_contract_links(body)).encode("utf-8")
 
 

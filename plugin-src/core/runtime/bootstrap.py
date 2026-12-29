@@ -30,7 +30,7 @@ import sys
 sys.dont_write_bytecode = True
 
 HOME_ENV = "AGENT_GOVERNMENT_HOME"
-MIN_PYTHON = (3, 8)
+MIN_PYTHON = (3, 11)
 CORE_NAME = "agent-government-core"
 GLOBAL_TABLES = ("preferences.md", "status.md", "status-log.md", "pitfalls.md")  # 偏好活表、现值活表、现值流水、坑表
 WORKSPACE_TABLES = ("PROGRESS.md", "MEMORY.md")                                    # 台账、现行卡
