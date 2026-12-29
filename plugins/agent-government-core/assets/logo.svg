@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Agent Government</title>
+  <!-- 方形印章：深底、白纹、一点朱红。透明底，四周留 10% 边距。 -->
+  <rect x="12.8" y="12.8" width="102.4" height="102.4" rx="18" fill="#1F3A5F"/>
+  <!-- 批红：顶端一点朱砂，批红权只在用户 -->
+  <circle cx="64" cy="30" r="5.5" fill="#C8102E"/>
+  <!-- 三省：三道竖栏 -->
+  <rect x="30" y="44" width="14" height="54" rx="3" fill="#FFFFFF"/>
+  <rect x="57" y="44" width="14" height="54" rx="3" fill="#FFFFFF"/>
+  <rect x="84" y="44" width="14" height="54" rx="3" fill="#FFFFFF"/>
+  <!-- 六部：三省之间与两侧的六枚小方 -->
+  <rect x="46.5" y="50" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
+  <rect x="46.5" y="67" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
+  <rect x="46.5" y="84" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
+  <rect x="73.5" y="50" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
+  <rect x="73.5" y="67" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
+  <rect x="73.5" y="84" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
+</svg>

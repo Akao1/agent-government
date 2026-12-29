@@ -1,0 +1,24 @@
+{
+  "name": "agent-government-core",
+  "version": "0.5.0",
+  "description": "三省六部 AI 治理体系核心包：开工三问分诊、六部管环节、批红红线、四级路由、记忆活表与状态层钩子（会话启动注入、当场落账、回合收尾对账）。纯 Python 标准库，零第三方依赖，零常驻进程。",
+  "description_i18n": {
+    "zh-CN": "三省六部 AI 治理体系核心包：开工三问分诊、六部管环节、批红红线、四级路由、记忆活表与状态层钩子。纯 Python 标准库，零第三方依赖，零常驻进程。",
+    "en": "Core package of the Agent Government governance system: triage with three questions, six ministries by stage, approval red lines, four-level routing, memory tables and state-layer hooks. Pure Python standard library, zero third-party dependencies, no resident processes."
+  },
+  "author": {
+    "name": "Akao1",
+    "url": "https://github.com/Akao1"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agent-governance",
+    "governance",
+    "memory",
+    "hooks",
+    "workflow",
+    "chinese-government"
+  ],
+  "skills": "./skills",
+  "hooks": "./hooks/zcode-hooks.json"
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "authorization": {
+    "path": "governance/governance-authorization-example.json",
+    "sha256": "b7f7eb24fc797d25c060e11c348c08be23e9e3e18ad0c44ef82432dd441793fd"
+  },
+  "excluded": [
+    {
+      "path": "~/agent-government/workspaces/excluded-company",
+      "reason": "示例：公司或共享工作区保持原有体系，不接入个人治理"
+    }
+  ],
+  "workspaces": [
+    {
+      "path": "~/agent-government/workspaces/demo-writing",
+      "name": "写作示例区",
+      "profile": "writing"
+    },
+    {
+      "path": "~/agent-government/workspaces/demo-code",
+      "name": "代码示例区",
+      "profile": "software"
+    }
+  ]
+}

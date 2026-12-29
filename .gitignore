@@ -2,3 +2,5 @@
 nul
 __pycache__/
 *.pyc
+# 发版时由 tools/build_plugin.py --release-zips 本地生成，挂到 Release 页，不进 Git 树
+dist/

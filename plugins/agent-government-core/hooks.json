@@ -1,0 +1,25 @@
+{
+  "agent-government-core": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -X utf8 \"./runtime/run_hook.py\" antigravity SessionStart || python -X utf8 \"./runtime/run_hook.py\" antigravity SessionStart || py -3 -X utf8 \"./runtime/run_hook.py\" antigravity SessionStart || echo {}",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 -X utf8 \"./runtime/run_hook.py\" antigravity PreInvocation || python -X utf8 \"./runtime/run_hook.py\" antigravity PreInvocation || py -3 -X utf8 \"./runtime/run_hook.py\" antigravity PreInvocation || echo {}",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 -X utf8 \"./runtime/run_hook.py\" antigravity Stop || python -X utf8 \"./runtime/run_hook.py\" antigravity Stop || py -3 -X utf8 \"./runtime/run_hook.py\" antigravity Stop || echo {}",
+        "timeout": 10
+      }
+    ]
+  }
+}

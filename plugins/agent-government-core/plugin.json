@@ -1,0 +1,19 @@
+{
+  "name": "agent-government-core",
+  "displayName": "Agent Government · 官制",
+  "version": "0.5.0",
+  "description": "三省六部 AI 治理体系核心包：开工三问分诊、六部管环节、批红红线、四级路由、记忆活表与状态层钩子（会话启动注入、当场落账、回合收尾对账）。纯 Python 标准库，零第三方依赖，零常驻进程。",
+  "logo": "./assets/logo.svg",
+  "suggestedPrompts": [
+    "按官制分诊这个任务：问环节、问授权、问规模",
+    "初始化本工作区的官制记忆文件",
+    "跑一次官制体检，看哪些没就绪",
+    "这单任务走八阶段流程，先登记开工"
+  ],
+  "author": {
+    "name": "Akao1",
+    "url": "https://github.com/Akao1"
+  },
+  "homepage": "https://github.com/Akao1/agent-government",
+  "repository": "https://github.com/Akao1/agent-government"
+}

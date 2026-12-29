@@ -20,12 +20,27 @@ from datetime import datetime
 
 # 记忆文件与配置的默认位置：用户主目录下的通用位置，全部可用环境变量覆盖。
 _DATA_DIR = os.path.join(os.path.expanduser("~"), ".agent-government", "memory")
-STATUS_FILE = os.environ.get("STATE_STATUS_FILE", os.path.join(_DATA_DIR, "status.md"))
-LOG_FILE = os.environ.get("STATE_LOG_FILE", os.path.join(_DATA_DIR, "status-log.md"))
-PREFS_FILE = os.environ.get("STATE_PREFS_FILE", os.path.join(_DATA_DIR, "preferences.md"))
-GOV_FILE = os.environ.get("STATE_GOV_FILE",
-                          os.path.join(os.path.expanduser("~"), ".agent-government", "governance-workspaces.json"))
-ERR_LOG = os.environ.get("STATE_ERR_LOG", os.path.join(_DATA_DIR, ".state-hooks-errors.log"))
+
+
+def _cfg_file(key, default):
+    """环境变量给出的文件路径：展开 ~ 并规范化成绝对路径（消掉 ..），规范化后仍不是绝对路径就退回默认值。
+    只整理路径字符串，不打开文件；默认值本身也走同一道整理。"""
+    value = os.environ.get(key) or default
+    try:
+        path = os.path.abspath(os.path.expanduser(value))
+    except (TypeError, ValueError, OSError):
+        path = ""
+    if path and os.path.isabs(path) and ".." not in path.replace("/", os.sep).split(os.sep):
+        return path
+    return os.path.abspath(os.path.expanduser(default))
+
+
+STATUS_FILE = _cfg_file("STATE_STATUS_FILE", os.path.join(_DATA_DIR, "status.md"))
+LOG_FILE = _cfg_file("STATE_LOG_FILE", os.path.join(_DATA_DIR, "status-log.md"))
+PREFS_FILE = _cfg_file("STATE_PREFS_FILE", os.path.join(_DATA_DIR, "preferences.md"))
+GOV_FILE = _cfg_file("STATE_GOV_FILE",
+                     os.path.join(os.path.expanduser("~"), ".agent-government", "governance-workspaces.json"))
+ERR_LOG = _cfg_file("STATE_ERR_LOG", os.path.join(_DATA_DIR, ".state-hooks-errors.log"))
 
 # 注入给模型的 state_store 命令行：解释器与脚本路径都走配置（STATE_PYTHON / STATE_STORE_SCRIPT），
 # 默认按当前解释器与本目录的 state_store.py 现拼，不写死任何本机路径。
@@ -39,7 +54,7 @@ MAX_STATUS_LINES = 120
 MAX_PREF_LINES = 100   # 2026-12-06 起 preferences.md 是单行键值活表、全文注入；目标 ≤80 非空行，100 是硬上限
 MAX_NUDGES = 2
 # 用户原话存档：2026-12-06 起由状态层钩子写（取代旧插件），环境变量供测试隔离。
-SAID_FILE = os.environ.get("STATE_SAID_FILE", os.path.join(_DATA_DIR, "user-said.md"))
+SAID_FILE = _cfg_file("STATE_SAID_FILE", os.path.join(_DATA_DIR, "user-said.md"))
 SAID_MAX_CHARS = 50000
 SAID_HEAD = "# 用户说过的话（全量存档）"
 # 固定说法必须带冒号，避免“让我记一下这个教训”这类口语触发。

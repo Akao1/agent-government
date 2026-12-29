@@ -1,0 +1,62 @@
+{
+  "description": "agent-government-core: SessionStart 注入活表 / UserPromptSubmit 抓话对账 / Stop 收尾催办。进程以 python 启动；起不来或非零退出一律放行（fail-open）。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "process",
+            "command": "python",
+            "args": [
+              "-X",
+              "utf8",
+              "${ZCODE_PLUGIN_ROOT}/runtime/run_hook.py",
+              "zcode",
+              "SessionStart"
+            ],
+            "timeoutMs": 5000,
+            "onError": "allow"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "process",
+            "command": "python",
+            "args": [
+              "-X",
+              "utf8",
+              "${ZCODE_PLUGIN_ROOT}/runtime/run_hook.py",
+              "zcode",
+              "UserPromptSubmit"
+            ],
+            "timeoutMs": 5000,
+            "onError": "allow"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "process",
+            "command": "python",
+            "args": [
+              "-X",
+              "utf8",
+              "${ZCODE_PLUGIN_ROOT}/runtime/run_hook.py",
+              "zcode",
+              "Stop"
+            ],
+            "timeoutMs": 5000,
+            "onError": "allow"
+          }
+        ]
+      }
+    ]
+  }
+}
