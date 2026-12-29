@@ -43,10 +43,10 @@ def run_builder(*args, cwd=None):
 
 
 def snapshot(root):
-    """目录 → {相对路径: 字节}。"""
+    """目录 → {相对路径: 字节}。跳过安全钩子的状态缓存与 Python 运行缓存。"""
     out = {}
     for path in sorted(Path(root).rglob("*")):
-        if path.is_file():
+        if path.is_file() and not set(path.parts) & {"__pycache__", ".mimosa"}:
             out[path.relative_to(root).as_posix()] = path.read_bytes()
     return out
 

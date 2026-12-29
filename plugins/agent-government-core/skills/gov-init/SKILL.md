@@ -16,17 +16,19 @@ description: 一键初始化官制的记忆文件与治理配置，并做环境�
 ## 第 2 步 一键初始化
 
 ```bash
-python -X utf8 "<插件根>/runtime/bootstrap.py" init --workspace "<工作区根>" [--exclude "<公司区路径>"]
+python -X utf8 "<插件根>/runtime/bootstrap.py" init --workspace "<工作区根>" [--exclude "<公司区路径>"] [--register-runtime]
 ```
 
-它做四件事，**已有文件一律跳过、不改写**：
+它做三件事，**已有文件一律跳过、不改写**：
 
 | 层 | 建什么 |
 |---|---|
 | 全局活表 | `~/.agent-government/memory/preferences.md`（偏好活表）、`status.md`（现值活表）、`status-log.md`（现值流水）、`pitfalls.md`（坑表） |
 | 本区台账与现行卡 | `<工作区根>/PROGRESS.md`（只追加）、`<工作区根>/MEMORY.md`（原地覆盖，≤60 行） |
 | 本区目录 | `<工作区根>/.workspace-memory/` 下的 `workflow/`、`protocol-runs/`、`backups/`、`knowledge/` |
-| 治理配置 | `~/.agent-government/governance-workspaces.json` 登记工作区与排除目录；`<插件根>/runtime/governance/workspaces.json` 与 `governance-workspaces.json` 同步登记（只增不删） |
+| 治理配置 | `~/.agent-government/governance-workspaces.json` 登记工作区与 `--exclude` 的隔离目录（钩子据此跳过） |
+
+`--register-runtime`（可选）再把工作区登记进 `<插件根>/runtime/governance/workspaces.json` 与 `governance-workspaces.json`——八阶段调度程序读这两份文件；它会改插件目录里的文件，克隆仓库直接用时不要加，除非确实要跑八阶段。
 
 重复运行是安全的：第二次只会报告"已存在"。输出是一份 JSON 清单（`created` / `kept` / `registered`），把结果念给用户。
 
@@ -42,7 +44,7 @@ python -X utf8 "<插件根>/runtime/bootstrap.py" doctor --workspace "<工作区
 
 1. 五份文件各管一类知识，一类只写一处：台账记做过什么（只追加），现行卡记本区现行规则（原地覆盖），偏好活表记规矩与禁令，现值活表记客观现值，坑表记解法。行格式见[记忆文件格式规范](../../references/docs/记忆文件格式规范.md)。
 2. 钩子只在装了插件的三端生效；没装钩子的端，开工先跑 `state_store.py summary`。
-3. 要接入八阶段流程，工作区还需在 `runtime/governance/workspaces.json` 里登记——上一步已登记；路径请填绝对路径。
+3. 要接入八阶段流程，工作区还需登记进 `runtime/governance/workspaces.json`（上一步加 `--register-runtime` 才会写；路径是绝对路径）。
 4. 看一眼现状：`python -X utf8 "<插件根>/runtime/bootstrap.py" status --workspace "<工作区根>"`。
 
 ## 不做的事
