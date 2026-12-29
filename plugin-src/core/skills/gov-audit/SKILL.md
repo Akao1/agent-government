@@ -5,7 +5,7 @@ description: 御史台四权（察院巡按上报、大理寺核证、门下省�
 
 # gov-audit：御史巡按、周体检与周五节拍
 
-`<插件根>` 指本文件所在目录的上两级。程序在 `<插件根>/runtime/governance/`，统一入口是 `workflow_runner.py`；契约见[察院监察御史](../../references/contracts/censor.md)、[大理寺核证官](../../references/contracts/dali-reviewer.md)、[台院侍御史](../../references/contracts/case-recheck.md)，周期口径见[周五自检](../../references/docs/周五自检.md)与[每周综合总报](../../references/docs/每周综合总报.md)。
+`<插件根>` 指本文件所在目录的上两级。程序在 `<插件根>/runtime/governance/`，统一入口是 `workflow_runner.py`；契约见[察院监察御史](../../../../templates/censor.md)、[大理寺核证官](../../../../templates/dali-reviewer.md)、[台院侍御史](../../../../templates/case-recheck.md)，周期口径见[周五自检](../../../../docs/周五自检.md)与[每周综合总报](../../../../docs/每周综合总报.md)。
 
 ## 一、四权分立，各自留痕
 

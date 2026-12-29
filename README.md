@@ -153,6 +153,34 @@
 | 票拟批红 | 你所用工具的计划审批模式、提问确认机制 |
 | 记忆体系 | 普通文件 + 按需检索；现值与规矩当场落账（详见 [`docs/官员记忆规范.md`](docs/官员记忆规范.md)） |
 
+## 一键插件安装（v0.5）
+
+v0.5 起制度底座打包成一个三端插件，外加四个选装的官方衍生包。两种拿法并存：克隆仓库后一键装；或从 [Releases](https://github.com/Akao1/agent-government/releases) 单点下载某个包的压缩包，解压后拖进宿主的插件目录。
+
+```bash
+python install.py install --core --target <claude|zcode|antigravity|cursor|dsh|codex>   # 只装核心包
+python install.py install --core --pack all --target zcode                             # 核心包 + 全部衍生包
+python install.py install --core --pack mindmap-sop --target claude                    # 核心包 + 指定衍生包
+python install.py verify && python install.py uninstall --core --pack all --target zcode
+```
+
+`install.py` 是纯标准库脚本。核心包与每个衍生包都同时带 Antigravity、ZCode、Claude Code 三份清单：装进这三端是原生插件（核心包带三个钩子——会话启动注入活表、当场落账、回合收尾对账）；Cursor、DSH、Codex 是降级投递（规则文件与技能目录，不带钩子）。安装器不碰宿主自己的配置与插件登记，被覆盖的既有文件先备份，卸载按登记逐字节复原；`--dry-run` 先看要写什么。
+
+**核心包** [`plugins/agent-government-core/`](plugins/agent-government-core/README.md)：开工三问分诊、六部管环节、批红红线、四级路由的常驻瘦规则（≤8KB），五个制度技能，四套参考实现的运行时代码与钩子。纯 Python 标准库（3.8+，在 3.11 上测试），零第三方依赖，零常驻进程。
+
+**官方衍生包**（选装，用哪个装哪个；每个都是独立的三端插件包，不带常驻规则与钩子）：
+
+| 衍生包 | 牵头／介入 | 管什么 | 外部依赖 | 单独安装 |
+|---|---|---|---|---|
+| [`gov-pack-agent-spec`](packs/gov-pack-agent-spec/README.md) | 吏部／礼部 | AI Agent 八段式行为规范，System Prompt 撰写与 P0–P2 审查 | 无，纯 Markdown | `--pack agent-spec` |
+| [`gov-pack-prose-craft`](packs/gov-pack-prose-craft/README.md) | 礼部 | 中文叙事去 AI 味硬配额；情绪向短文案七拍成稿法 | 无，纯 Markdown | `--pack prose-craft` |
+| [`gov-pack-mindmap-sop`](packs/gov-pack-mindmap-sop/README.md) | 工部／礼部 | 需求／PRD 思维导图：大纲驱动生成 .xmind 与预览图、XMind 实测、读回大纲 | 可选：Pillow、pywin32、XMind 桌面端、中文字体 | `--pack mindmap-sop` |
+| [`gov-pack-ui-prototype`](packs/gov-pack-ui-prototype/README.md) | 工部／礼部 | 高保真原型六阶段工序、审美 DNA 与 AI 味负面清单、按语言×页面×画幅截图核验 | 核验脚本需要 Playwright 与 Chromium | `--pack ui-prototype` |
+
+衍生包只收作者本人的纯原创内容，外部技能与品牌库一律不收；来源与去敏映射见 [`plugin-src/provenance.md`](plugin-src/provenance.md)。装了衍生包后，核心包的 `bootstrap.py doctor` 会自动调用各包的体检脚本，汇总一张环境就绪表。
+
+发版时每个包另有独立压缩包（`agent-government-core-v0.5.zip`、`agent-government-pack-<名>-v0.5.zip` 与 `SHA256SUMS.txt`），由 `python tools/build_plugin.py --release-zips --out-dir dist` 在本地生成。插件源在 [`plugin-src/`](plugin-src/README.md)，`plugins/` 与 `packs/` 是构建产物，改源后重新构建，`--check` 核对逐字节一致。
+
 ## 与同类项目对比
 
 多智能体的"组织化"路线已有不少实现。它们大多是把角色和流转写进程序的执行框架；本项目是一层不绑定工具的制度——先有契约文件和记忆格式，工序跑顺了再用程序固定。下表按各项目自述文件里写明的做法对照（2026 年 12 月核对）：
@@ -208,6 +236,7 @@
 
 ## 更新日志
 
+- **2026-12-29（v0.5）**：插件化。①制度底座打包为核心包 `plugins/agent-government-core/`：三份清单并存（Antigravity、ZCode、Claude Code），常驻瘦规则 ≤8KB，五个制度技能，四套参考实现的运行时代码与三个钩子（会话启动注入活表、当场落账、回合收尾对账；解释器自举，起不来一律放行）；②四个纯原创衍生包 `packs/gov-pack-*/\` 选装（agent-spec、prose-craft、mindmap-sop、ui-prototype），去敏通用化，不收第三方技能；③仓库根 `install.py` 一键安装、校验与卸载，六端投递，卸载逐字节复原；④同源构建器 `tools/build_plugin.py`（`--check` 逐字节核对，`--release-zips` 出独立压缩包与 SHA256SUMS）；⑤新增 `tests/` 覆盖 GP-01～GP-13；首页中英同步新增"一键插件安装"。
 - **2026-12-21（v0.4）**：官制统合。①《官制总纲》成为唯一顶层母法，文末新增第十四节统合记录；②六部由按事项类型归部改为按处理环节牵头与介入，《职能分区》整篇重写——交付物落在哪一环，那一环的部牵头并对结果负责，尚书省只调度；③开工分诊改为一次答完三问：问环节、问授权、问规模，轻中重三档与重任务的强制复核并入内阁分拣——重任务不管走哪条规程，办完必过事实回核与独立盲审，子代理名额按轻重缓急给；④执行层改为专属规程优先、兜底流殿后四级互斥，一件事只走一级、只留一处痕：《任务承载流程》重写并新增四级路由表与兜底办差流一节，`reference/workflows` 改称通用兜底办差流（分诊先核专属规程，命中即改道）；⑤《官制执行说明》《工作区官制接入》《共用执行约定》、察院与首辅两份契约、参考实现的骨架文档与说明同步；首页"一条任务怎么走完"、全图、官职映射表、核心理念、快速开始与 FAQ 中英同步。
 - **2026-12-11**：首页全文重写，中英两版结构一致。以"一条任务怎么走完"为主线，补上分诊、规模三档、减负条款与八阶段；全图改为与《官制总纲》逐字一致；参考实现由三套更正为四套（12-09 起实际收录四套）；对比表重做：去掉星数，不再给没核实的项目打否定项，所引别家做法按当日核对结果写；英文版补上"文档"与"更新日志"两节。
 - **2026-12-10**：官制全图与官职映射表（中英）补上最前面的分拣一步；快速开始改为先分拣；《开发与验收流程》同步 12-09 新增的「发布前在全新克隆上跑测试」；参考实现说明补充三类未随仓收录的内容。

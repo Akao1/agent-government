@@ -42,7 +42,7 @@ python -X utf8 "<插件根>/runtime/bootstrap.py" doctor --workspace "<工作区
 
 ## 第 4 步 向用户说明
 
-1. 五份文件各管一类知识，一类只写一处：台账记做过什么（只追加），现行卡记本区现行规则（原地覆盖），偏好活表记规矩与禁令，现值活表记客观现值，坑表记解法。行格式见[记忆文件格式规范](../../references/docs/记忆文件格式规范.md)。
+1. 五份文件各管一类知识，一类只写一处：台账记做过什么（只追加），现行卡记本区现行规则（原地覆盖），偏好活表记规矩与禁令，现值活表记客观现值，坑表记解法。行格式见[记忆文件格式规范](../../../../docs/记忆文件格式规范.md)。
 2. 钩子只在装了插件的三端生效；没装钩子的端，开工先跑 `state_store.py summary`。
 3. 要接入八阶段流程，工作区还需登记进 `runtime/governance/workspaces.json`（上一步加 `--register-runtime` 才会写；路径是绝对路径）。
 4. 看一眼现状：`python -X utf8 "<插件根>/runtime/bootstrap.py" status --workspace "<工作区根>"`。

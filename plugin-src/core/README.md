@@ -1,8 +1,8 @@
 # agent-government-core · 官制核心底座包
 
-三省六部 AI 治理体系的核心包：开工三问分诊、六部管环节、四类批红红线、四级互斥路由、记忆活表与状态层钩子。纯 Python（3.11+）标准库，零第三方依赖，零 MCP 服务，零常驻进程——钩子只在事件发生时跑一下就退出。
+三省六部 AI 治理体系的核心包：开工三问分诊、六部管环节、四类批红红线、四级互斥路由、记忆活表与状态层钩子。纯 Python（3.8+，在 3.11 上测试）标准库，零第三方依赖，零 MCP 服务，零常驻进程——钩子只在事件发生时跑一下就退出。
 
-完整制度见仓库根目录的 [README](../../README.md)；本包内的制度正文在 [`references/docs/`](references/docs/官制总纲.md)，衙门契约在 [`references/contracts/`](references/contracts/grand-secretary.md)。
+完整制度见仓库首页 [agent-government](https://github.com/Akao1/agent-government#readme)；本包内的制度正文在 [`references/docs/`](../../docs/官制总纲.md)，衙门契约在 [`references/contracts/`](../../templates/grand-secretary.md)。
 
 ## 包里有什么
 
@@ -14,10 +14,10 @@
 | `skills/gov-workflow/` | [受控程序八阶段](skills/gov-workflow/SKILL.md) |
 | `skills/gov-wiki/` | [实录与史鉴（LLM-Wiki）](skills/gov-wiki/SKILL.md) |
 | `skills/gov-audit/` | [御史巡按、周体检与周五节拍](skills/gov-audit/SKILL.md) |
-| `runtime/governance/` | 八阶段调度、票拟校验、占用锁、监察案卷、回归绑定版本（[说明](runtime/governance/README.md)） |
-| `runtime/llm_wiki/` | LLM-Wiki 引擎：收原件、编专题页、查脉络、六项检查（[说明](runtime/llm_wiki/README.md)） |
-| `runtime/state_hooks/` | 状态层钩子与 `state_store.py` 命令行（[说明](runtime/state_hooks/README.md)） |
-| `runtime/workflows/` | 通用兜底办差流的定义文件（[说明](runtime/workflows/README.md)） |
+| `runtime/governance/` | 八阶段调度、票拟校验、占用锁、监察案卷、回归绑定版本（[说明](../../reference/governance/README.md)） |
+| `runtime/llm_wiki/` | LLM-Wiki 引擎：收原件、编专题页、查脉络、六项检查（[说明](../../reference/llm-wiki/README.md)） |
+| `runtime/state_hooks/` | 状态层钩子与 `state_store.py` 命令行（[说明](../../reference/state-hooks/README.md)） |
+| `runtime/workflows/` | 通用兜底办差流的定义文件（[说明](../../reference/workflows/README.md)） |
 | `runtime/run_hook.py` | 钩子统一入口：解释器自举、三端载荷适配、失败放行 |
 | `runtime/bootstrap.py` | `init` 建五表与配置 · `doctor` 联合体检 · `status` 看现状 |
 | `references/` | 制度正文、契约、[衍生包接入规范](references/skill-pack-spec.md) |
@@ -31,12 +31,14 @@
 **方式二：一行命令。** 在仓库根目录：
 
 ```bash
-python install.py install --core [--pack <名|all>] --target <claude|zcode|antigravity>
-python install.py verify --target <端>
-python install.py uninstall --target <端>
+python install.py install --core [--pack <短名|all>] --target <claude|zcode|antigravity|cursor|dsh|codex>
+python install.py verify [--target <端>]
+python install.py uninstall --core [--pack <短名|all>] --target <端>
 ```
 
-非插件系的宿主（Cursor、DSH、Codex）用同一条命令降级投递：只装技能与运行时、不装钩子，并给出入口文件要加的那一行。安装器**不改**宿主自己的配置文件（包括反重力的全局 `config.json`），卸载后原目录逐字节复原。
+ZCode 与 Claude Code 不会自动加载拷进去的目录：安装器会在同目录生成一份本地市场清单，并打印登记指引（它不改宿主自己的插件登记文件）；Antigravity 直接拷进插件目录，打印 `customization://<包名>` 启用指引，不改它的全局 `config.json`。
+
+非插件系的宿主（Cursor、DSH、Codex）用同一条命令降级投递：核心规则写成规则文件、技能整目录拷入，不带钩子与运行时；宿主不自动加载规则目录时，按打印的指引在全局指令文件里加一行引用。卸载后原目录逐字节复原。
 
 ## 钩子做什么
 
@@ -48,7 +50,7 @@ python install.py uninstall --target <端>
 
 钩子**失败一律放行**（fail-open），公司隔离区不读不写。宿主只认标准输出上的 JSON；`run_hook.py` 把三端的载荷与输出格式分开适配。
 
-解释器不写死路径：shell 型宿主的命令按 `python3 → python → py -3` 依次回退，都不行就输出 `{}` 静默放行（Windows 上 `python3` 常是商店空壳，会退出 9009）。ZCode 的钩子以进程方式启动，默认用 `python`；`install.py` 安装时会把当前可用的解释器写进安装副本。检查钩子会落到哪个解释器：`python runtime/bootstrap.py doctor`。
+解释器不写死路径：shell 型宿主的命令按 `python3 → python → py -3` 依次回退，都不行就输出 `{}` 静默放行（Windows 上 `python3` 常是商店空壳，会退出 9009）。ZCode 的钩子以进程方式启动，默认用 `python`；安装器会把运行它的解释器写进安装副本。检查钩子会落到哪个解释器：`python runtime/bootstrap.py doctor`。
 
 ## 初始化与体检
 
@@ -58,7 +60,7 @@ python -X utf8 runtime/bootstrap.py doctor  --workspace "<工作区根>" [--json
 python -X utf8 runtime/bootstrap.py status  --workspace "<工作区根>"
 ```
 
-全局文件默认在 `~/.agent-government/`（`memory/` 下是偏好活表、现值活表、现值流水、坑表），环境变量 `AGENT_GOVERNMENT_HOME` 可改位置；两份活表与坑表的路径另有 `STATE_PREFS_FILE`、`STATE_STATUS_FILE`、`STATE_GOV_FILE` 等可单独覆盖，见[状态层说明](runtime/state_hooks/README.md)。`init` 对已有文件只跳过不覆盖，重复运行安全。
+全局文件默认在 `~/.agent-government/`（`memory/` 下是偏好活表、现值活表、现值流水、坑表），环境变量 `AGENT_GOVERNMENT_HOME` 可改位置；两份活表与坑表的路径另有 `STATE_PREFS_FILE`、`STATE_STATUS_FILE`、`STATE_GOV_FILE` 等可单独覆盖，见[状态层说明](../../reference/state-hooks/README.md)。`init` 对已有文件只跳过不覆盖，重复运行安全。
 
 ## 衍生包
 

@@ -116,7 +116,10 @@ def write_under(root, rel, data):
 
 
 def source_to_plugin(rel):
-    """仓库相对路径 → 核心包内相对路径；不认识的返回 None。"""
+    """仓库相对路径 → 核心包内相对路径；不认识的返回 None。
+    plugin-src/core/ 下的薄壳源在包内位置不变，但源文件里的链接按仓库位置写，构建时同样重定位。"""
+    if rel.startswith("plugin-src/core/"):
+        return rel[len("plugin-src/core/"):]
     if rel.startswith("docs/"):
         return "references/" + rel
     if rel.startswith("templates/"):
@@ -327,15 +330,23 @@ def put(tree, rel, data, problems):
 def build_core(problems):
     meta = load_json(os.path.join(CORE, "manifest.json"))
     tree, unknown = OrderedDict(), []
+
+    def mapper(src_rel):
+        return source_to_plugin(src_rel)
+
+    # 薄壳源：位置不变；Markdown 里的仓内相对链接按仓库位置解析，再重算成包内相对路径
     for rel, full in copy_tree(CORE):
         if rel == "manifest.json":
+            continue
+        if rel.lower().endswith(".md"):
+            src_rel = "plugin-src/core/" + rel
+            text, _, unk = relocate_links(read_text(full), src_rel, rel, mapper)
+            unknown += [(src_rel, u) for u in unk]
+            put(tree, rel, encode(full, rel, text), problems)
             continue
         put(tree, rel, encode(full, rel), problems)
     for rel, data in manifests(meta, True).items():
         put(tree, rel, data, problems)
-
-    def mapper(src_rel):
-        return source_to_plugin(src_rel)
 
     # 权威源：制度正文、契约、参考实现（不带测试）
     for folder in ("docs", "templates"):

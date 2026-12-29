@@ -5,7 +5,7 @@ description: 受控公共程序与规则改造的八阶段流程（需求分析�
 
 # gov-workflow：受控程序八阶段
 
-`<插件根>` 指本文件所在目录的上两级。调度程序在 `<插件根>/runtime/governance/`，纯标准库；它只核记录和范围，不代替智能体执行，也不从外部资料推断用户批准。各阶段角色契约在 `<插件根>/runtime/governance/agents/`，工序全文见[开发与验收流程](../../references/docs/开发与验收流程.md)，配置说明见[治理参考实现说明](../../runtime/governance/README.md)。
+`<插件根>` 指本文件所在目录的上两级。调度程序在 `<插件根>/runtime/governance/`，纯标准库；它只核记录和范围，不代替智能体执行，也不从外部资料推断用户批准。各阶段角色契约在 `<插件根>/runtime/governance/agents/`，工序全文见[开发与验收流程](../../../../docs/开发与验收流程.md)，配置说明见[治理参考实现说明](../../../../reference/governance/README.md)。
 
 ## 开工前
 

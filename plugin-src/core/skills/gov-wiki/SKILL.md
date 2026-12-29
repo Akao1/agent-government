@@ -5,7 +5,7 @@ description: 官制修史与 LLM-Wiki 实录层：把跨文档脉络、方法论
 
 # gov-wiki：实录与史鉴（LLM-Wiki 四步）
 
-`<插件根>` 指本文件所在目录的上两级。引擎在 `<插件根>/runtime/llm_wiki/`（`wiki_ops.py`、`wiki_decide.py`），纯标准库，零常驻。制度依据见[记忆与修史规范](../../references/docs/官员记忆规范.md)第三节，命令细节见[LLM-Wiki 参考实现说明](../../runtime/llm_wiki/README.md)。
+`<插件根>` 指本文件所在目录的上两级。引擎在 `<插件根>/runtime/llm_wiki/`（`wiki_ops.py`、`wiki_decide.py`），纯标准库，零常驻。制度依据见[记忆与修史规范](../../../../docs/官员记忆规范.md)第三节，命令细节见[LLM-Wiki 参考实现说明](../../../../reference/llm-wiki/README.md)。
 
 ## 定位
 

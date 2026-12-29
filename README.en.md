@@ -153,6 +153,34 @@ The government builds no new execution machinery. Everything in the first three 
 | Drafting & approval | Your tool's plan-approval mode / confirmation prompts |
 | Memory system | Plain files + on-demand retrieval; status & rules recorded on the spot (see [`docs/官员记忆规范.md`](docs/官员记忆规范.md)) |
 
+## One-command Plugin Install (v0.5)
+
+From v0.5 the institutional base ships as one plugin for three hosts, plus four optional official packs. Two ways to get it: clone and install with one command, or download a single package's zip from [Releases](https://github.com/Akao1/agent-government/releases), unzip it and drop it into your host's plugin directory.
+
+```bash
+python install.py install --core --target <claude|zcode|antigravity|cursor|dsh|codex>   # core only
+python install.py install --core --pack all --target zcode                             # core + every pack
+python install.py install --core --pack mindmap-sop --target claude                    # core + one pack
+python install.py verify && python install.py uninstall --core --pack all --target zcode
+```
+
+`install.py` is a pure-standard-library script. The core package and every pack carry three manifests at once — Antigravity, ZCode and Claude Code — so on those three they install as native plugins (the core brings three hooks: session-start injection of the live tables, recording on the spot, end-of-turn reconciliation); Cursor, DSH and Codex get a downgraded delivery (rule files and skill directories, no hooks). The installer never touches a host's own configuration or plugin registry; existing files it overwrites are backed up first and restored byte for byte on uninstall; `--dry-run` shows what would be written.
+
+**Core package** [`plugins/agent-government-core/`](plugins/agent-government-core/README.md): the resident thin rules (≤8KB) for triage with three questions, six ministries by stage, approval red lines and four-tier routing; five institutional skills; the runtime code of the four reference implementations and the hooks. Pure Python standard library (3.8+, tested on 3.11), zero third-party dependencies, no resident processes.
+
+**Official packs** (optional — install only what you use; each is a standalone three-host plugin package with no resident rules or hooks):
+
+| Pack | Leads / joins | What it covers | External dependencies | Install |
+|---|---|---|---|---|
+| [`gov-pack-agent-spec`](packs/gov-pack-agent-spec/README.md) | Personnel / Rites | The eight-part behavior spec for AI agents; System Prompt writing and P0–P2 review | None — Markdown only | `--pack agent-spec` |
+| [`gov-pack-prose-craft`](packs/gov-pack-prose-craft/README.md) | Rites | Hard quotas for de-AI-flavored Chinese narrative; the seven-beat method for emotional short copy | None — Markdown only | `--pack prose-craft` |
+| [`gov-pack-mindmap-sop`](packs/gov-pack-mindmap-sop/README.md) | Works / Rites | Requirement / PRD mind maps: outline-driven .xmind and preview generation, an in-XMind check, read-back to outline | Optional: Pillow, pywin32, the XMind desktop app, a Chinese font | `--pack mindmap-sop` |
+| [`gov-pack-ui-prototype`](packs/gov-pack-ui-prototype/README.md) | Works / Rites | The six-stage high-fidelity prototype routine, aesthetic DNA and the AI-flavor negative list, screenshot verification by language × page × viewport | The check script needs Playwright and Chromium | `--pack ui-prototype` |
+
+The packs carry only the author's own original content — no third-party skills or brand libraries; sources and de-identification are mapped in [`plugin-src/provenance.md`](plugin-src/provenance.md). Once a pack is installed, the core package's `bootstrap.py doctor` calls each pack's check script and merges one readiness table.
+
+At release time every package also ships as a standalone zip (`agent-government-core-v0.5.zip`, `agent-government-pack-<name>-v0.5.zip` and `SHA256SUMS.txt`), generated locally by `python tools/build_plugin.py --release-zips --out-dir dist`. Plugin sources live in [`plugin-src/`](plugin-src/README.md); `plugins/` and `packs/` are build outputs — change the source, rebuild, and `--check` confirms a byte-for-byte match.
+
 ## Comparison with Related Projects
 
 Several projects already organize agents into a "government". Most are execution frameworks that encode roles and hand-offs in code; this project is a tool-agnostic layer of institution — contract files and memory formats first, code only once a routine is stable. The table follows what each project's own README states (checked in December 2026):
@@ -208,6 +236,7 @@ The full documents live in `docs/` and are currently Chinese-only.
 
 ## Changelog
 
+- **2026-12-29 (v0.5)**: Plugin release. ① The institutional base is packaged as a core package, `plugins/agent-government-core/`: three manifests at once (Antigravity, ZCode, Claude Code), resident thin rules ≤8KB, five institutional skills, the runtime code of the four reference implementations and three hooks (session-start injection of the live tables, recording on the spot, end-of-turn reconciliation; interpreter self-bootstrap, fail-open when a hook cannot start); ② four optional packs of purely original content under `packs/gov-pack-*/` (agent-spec, prose-craft, mindmap-sop, ui-prototype), de-identified and generalized, no third-party skills; ③ `install.py` at the repository root installs, verifies and uninstalls with one command across six hosts, restoring byte for byte on uninstall; ④ the same-source builder `tools/build_plugin.py` (`--check` for byte-level verification, `--release-zips` for standalone zips and SHA256SUMS); ⑤ a new `tests/` suite covering GP-01 through GP-13; the README gains "One-command Plugin Install" in both languages.
 - **2026-12-21 (v0.4)**: The government charter consolidated. ① The Government Charter is now the single top-level law, with a new section 14 recording the consolidation; ② the Six Ministries move from assignment by task type to leading and joining by processing stage — the Functional Partition is rewritten: wherever the deliverable lands, that stage's ministry leads and owns the result, and the Department of State only schedules; ③ up-front triage becomes three questions in one pass — which stage, what approval, how heavy — with the three scale tiers and the heavy task's mandatory review folded into the Grand Secretariat's triage: whatever procedure a heavy task runs, it must pass fact verification and independent blind review, and subagent headcount follows urgency and consequence; ④ the execution layer becomes four mutually exclusive tiers with dedicated procedures first and the fallback last — one task, one tier, one trace: the Task Workflow is rewritten with the four-tier routing table and a section on the fallback procedure, and `reference/workflows` is renamed the general fallback (triage checks for a dedicated procedure first and redirects when it finds one); ⑤ the Execution Registry, Workspace Enrollment, Shared Execution Convention, the Censorate and chief-secretary contracts, and the reference implementations' skeleton documents and READMEs are synced; "How a Task Flows", the full chart, the office-mapping table, Core Principles, Quick Start and the FAQ are synced in both languages.
 - **2026-12-11**: README rewritten end to end, with the Chinese and English versions now sharing one structure. "How a Task Flows" leads the page — triage, three scale tiers, load-shedding terms and the eight stages; the full chart is now identical, character for character, to the Government Charter; the reference-implementation count is corrected from three to four (four have shipped since 2026-12-09); the comparison table is rebuilt without star counts or negative marks against unverified projects, citing other projects only as checked that day; the English README gains Documentation and Changelog sections.
 - **2026-12-10**: The full chart and office-mapping table (both languages) gained the triage step at the very start; Quick Start begins with triage; Development & Acceptance synced the "test in a fresh clone before release" paragraph added on 2026-12-09; the reference README states which three kinds of content were not included.
