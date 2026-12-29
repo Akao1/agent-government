@@ -219,7 +219,8 @@ class GP05Interpreter(Sandbox):
         bin_dir = self.stubs(with_python=False)
         if os.name == "nt":
             env = self.env(bin_dir, only_bin=True)
-            env["PATH"] = str(bin_dir) + os.pathsep + os.path.join(os.environ.get("SystemRoot", "C:/Windows"), "System32")
+            system32 = os.path.join(os.environ.get("SystemRoot") or os.environ.get("WINDIR") or "", "System32")
+            env["PATH"] = str(bin_dir) + os.pathsep + system32  # cmd 在 System32 下；找不到就让链路自己以 {} 收尾
             code, out, _ = cmd_chain(self, AGY_SESSIONSTART_CMD, env, agy_payload("SessionStart", self.ws))
             self.assertEqual((code, out), (0, "{}"))
         code, out = run_chain(AGY_SESSIONSTART_CMD, self.env(bin_dir, only_bin=True), self.plugin,

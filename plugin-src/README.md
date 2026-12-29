@@ -24,6 +24,16 @@ python tools/build_plugin.py --check         # 只核对，不一致返回非 0
 python tools/build_plugin.py --release-zips --out-dir dist   # 另出独立压缩包与 SHA256SUMS.txt
 ```
 
+## 安装（产物就绪后）
+
+```bash
+python install.py install --core [--pack <短名|all>] --target <claude|zcode|antigravity|cursor|dsh|codex>
+python install.py verify [--target <端>]
+python install.py uninstall --core [--pack <短名|all>] --target <端>
+```
+
+`install.py` 在仓库根，纯标准库：三端原生插件按宿主目录投递并打印登记指引，非插件系宿主降级投递规则与技能；不碰宿主自己的配置文件，卸载按登记逐字节复原。
+
 ## 取用规则
 
 - 从 `reference/<套>/` 取运行时代码时，不带测试文件、各套 README 之外的说明照搬规则见构建器顶部的 `RUNTIME_SKIP`；文档里的跨目录链接按"解析到仓库路径 → 映射到包内路径 → 重算相对路径"改写，保证包内链接不断。

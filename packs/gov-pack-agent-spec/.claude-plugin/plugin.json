@@ -1,0 +1,13 @@
+{
+  "name": "gov-pack-agent-spec",
+  "version": "0.5.0",
+  "description": "AI Agent 八段式行为规范文档与 System Prompt 的撰写要点，以及对已有规范做 P0/P1/P2 分级审查的清单。纯 Markdown，零外部依赖。",
+  "author": {
+    "name": "Akao1",
+    "url": "https://github.com/Akao1"
+  },
+  "homepage": "https://github.com/Akao1/agent-government",
+  "repository": "https://github.com/Akao1/agent-government",
+  "license": "MIT",
+  "skills": "./skills"
+}

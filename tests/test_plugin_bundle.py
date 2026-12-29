@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""GP-01～GP-04、GP-13：同源构建、三端清单、常驻瘦规则、技能元数据与发行压缩包。
+"""GP-01～GP-04、GP-10、GP-13：同源构建、三端清单、常驻瘦规则、技能元数据、衍生包去敏与脚本烟雾、发行压缩包。
 
 在仓库根运行：python -X utf8 -B -m unittest discover -s tests -t tests -p "test_*.py"
-只读仓库本身；所有写入都在临时目录，跑完仓库里不多出任何文件。"""
+只读仓库本身；所有写入都在临时目录，跑完仓库里不多出任何文件。
+衍生包脚本从仓库里已提交的 packs/ 产物起跑（--check 另有一条用例保证产物与构建结果逐字节一致）。"""
 import hashlib
 import importlib.util
 import json
@@ -259,6 +260,279 @@ class GP04Skills(unittest.TestCase):
     def test_skill_bodies_are_progressive(self):
         for rel in sorted(r for r in CORE_TREE if r.startswith("skills/")):
             self.assertLessEqual(len(CORE_TREE[rel]), 12 * 1024, "%s 过长，技能应按需渐进披露" % rel)
+
+
+# ---------- GP-10 衍生包去敏与版权纯净 ----------
+
+# 第三方技能的名字：一个都不该出现在衍生包里（只收纯原创，外部依赖只能在说明里标为可选）
+THIRD_PARTY = ("hallmark", "design-taste-frontend", "prose-mechanics", "reader-sim", "story-", "last30days", "ffmpeg-skill",
+               "ai-mandrama", "edge-tts", "xhs-writer", "grilling", "ui-design-system", "modern-web-guidance",
+               "chrome-devtools", "sloplint", "security-audit")
+DRIVE = re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/][^\s\"'<>|,;)]{2,}")  # 任意盘符路径（与发版门禁同一条规则）
+CONTACT = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?<!\d)1[3-9]\d{9}(?!\d)")
+TEXT_SUFFIX = (".md", ".py", ".json", ".svg", ".txt", ".ts")
+ZIPS = {"agent-government-core-v0.5.zip": "agent-government-core",
+        "agent-government-pack-agent-spec-v0.5.zip": "gov-pack-agent-spec",
+        "agent-government-pack-mindmap-sop-v0.5.zip": "gov-pack-mindmap-sop",
+        "agent-government-pack-prose-craft-v0.5.zip": "gov-pack-prose-craft",
+        "agent-government-pack-ui-prototype-v0.5.zip": "gov-pack-ui-prototype"}
+MINDMAP = REPO / "packs" / "gov-pack-mindmap-sop" / "skills" / "mindmap-sop" / "scripts"
+OUTLINE = """# 测试导图
+- 需求
+  - 登录
+    - 手机号登录 <!-- note: 出处：访谈记录 -->
+    - 验证码登录
+    #> 核心入口
+    *> 两种登录方式
+- 约束
+  - 合规
+    - 隐私政策
+
+<!-- mindmap:links
+需求 > 登录 > 手机号登录 -> 约束 > 合规 > 隐私政策 : 依赖
+-->
+
+<!-- mindmap:internal -->
+## 依据素材
+- 测试
+## 假设
+- 无
+## 待核实
+- 无
+"""
+
+
+def run_script(script, *args, cwd, env=None, timeout=180):
+    proc = subprocess.run(PY + [str(script)] + list(args), cwd=str(cwd), env=env, capture_output=True,
+                          text=True, encoding="utf-8", timeout=timeout)
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+def run_json(script, *args, cwd, env=None):
+    code, out, err = run_script(script, *args, cwd=cwd, env=env)
+    try:
+        return code, json.loads(out), err
+    except ValueError:
+        return code, None, (err + out)[-600:]
+
+
+def env_without_xmind(tmp):
+    """把 XMind 藏起来：没有 XMIND_EXE，两个常见安装位置都指到空目录。"""
+    env = dict(os.environ)
+    env.pop("XMIND_EXE", None)
+    env["LOCALAPPDATA"] = str(Path(tmp) / "local")
+    env["ProgramFiles"] = str(Path(tmp) / "pf")
+    for d in (env["LOCALAPPDATA"], env["ProgramFiles"]):
+        os.makedirs(d, exist_ok=True)
+    return env
+
+
+class GP10Packs(unittest.TestCase):
+    def test_packs_name_no_third_party_skill(self):
+        for name, tree, _ in PACKAGES[1:]:
+            for rel in sorted(tree):
+                if rel.endswith(TEXT_SUFFIX):
+                    text = tree[rel].decode("utf-8", "replace").lower()
+                    for word in THIRD_PARTY:
+                        self.assertNotIn(word, text, "%s/%s 提到第三方技能 %s" % (name, rel, word))
+
+    def test_packs_carry_no_machine_bound_paths_or_contacts(self):
+        for name, tree, _ in PACKAGES[1:]:
+            for rel in sorted(tree):
+                if rel.endswith(TEXT_SUFFIX):
+                    text = tree[rel].decode("utf-8", "replace")
+                    self.assertIsNone(DRIVE.search(text), "%s/%s 有盘符路径" % (name, rel))
+                    self.assertIsNone(CONTACT.search(text), "%s/%s 有邮箱或手机号" % (name, rel))
+
+    def test_pack_scripts_avoid_hardcoded_interpreters(self):
+        for name, tree, _ in PACKAGES[1:]:
+            for rel in sorted(tree):
+                if rel.endswith(".py"):
+                    text = tree[rel].decode("utf-8")
+                    self.assertNotRegex(text, r"(?i)python\.exe|python3\.\d|[/\\]python3\b", "%s/%s 写死了解释器" % (name, rel))
+
+    def test_mindmap_outline_to_xmind_and_back_round_trips(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "outline.md").write_text(OUTLINE, encoding="utf-8")
+            code, report, err = run_json(MINDMAP / "build_xmind.py", "outline.md", "out.xmind", "--layout", "logic-right", cwd=tmp)
+            self.assertEqual(code, 0, err)
+            self.assertTrue(report["ok"], report)
+            self.assertEqual((report["nodes"], report["boundaries"], report["summaries"], report["relationships"]), (8, 1, 1, 1))
+            self.assertTrue(zipfile.is_zipfile(tmp / "out.xmind"))
+            self.assertIn("content.json", zipfile.ZipFile(tmp / "out.xmind").namelist())
+            code, back, err = run_json(MINDMAP / "xmind_to_outline.py", "out.xmind", "back.md", cwd=tmp)
+            self.assertEqual(code, 0, err)
+            self.assertTrue(back["ok"], back)
+            self.assertEqual((back["nodes"], back["boundaries"], back["summaries"], back["relationships"]), (8, 1, 1, 1))
+            self.assertEqual([x["kind"] for x in back["not_converted"] if x["kind"] in ("外框", "概要", "联系线", "折叠状态")], [])
+            self.assertEqual(back["layout"], "logic-right")
+            text = (tmp / "back.md").read_text(encoding="utf-8")
+            for needle in ("- 需求", "  - 登录", "    - 手机号登录", "    #>2 核心入口", "    *>2 两种登录方式",
+                           "需求 > 登录 > 手机号登录 -> 约束 > 合规 > 隐私政策 : 依赖"):
+                self.assertIn(needle, text)
+            code, again, err = run_json(MINDMAP / "build_xmind.py", "back.md", "again.xmind", "--layout", "logic-right", cwd=tmp)
+            self.assertEqual(code, 0, err)
+            self.assertTrue(again["ok"], again)
+            self.assertEqual((again["nodes"], again["boundaries"], again["summaries"], again["relationships"]), (8, 1, 1, 1))
+
+    def test_mindmap_scripts_report_bad_input_with_exit_two(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "bad.md").write_text("# 只有标题\n\n正文不是列表\n", encoding="utf-8")
+            code, out, err = run_script(MINDMAP / "build_xmind.py", "bad.md", "x.xmind", cwd=tmp)
+            self.assertEqual(code, 2, out + err)
+            code, out, err = run_script(MINDMAP / "xmind_to_outline.py", "missing.xmind", "x.md", cwd=tmp)
+            self.assertEqual(code, 2, out + err)
+            code, out, err = run_script(MINDMAP / "build_xmind.py", "--help", cwd=tmp)
+            self.assertEqual(code, 0, err)
+            for script in ("render_png.py", "xmind_to_outline.py", "xmind_open_check.py"):
+                code, out, err = run_script(MINDMAP / script, "--help", cwd=tmp)
+                self.assertEqual(code, 0, script + err)
+
+    def test_render_png_draws_the_outline(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("没装 Pillow")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "outline.md").write_text(OUTLINE, encoding="utf-8")
+            code, report, err = run_json(MINDMAP / "render_png.py", "outline.md", "preview.png", cwd=tmp)
+            self.assertEqual(code, 0, err)
+            self.assertTrue(report["ok"], report)
+            data = (tmp / "preview.png").read_bytes()
+            self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_xmind_open_check_helps_and_exits_two_without_xmind(self):
+        if os.name != "nt":
+            self.skipTest("只在 Windows 上运行")
+        try:
+            import win32gui  # noqa: F401
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("没装 pywin32 / Pillow")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            env = env_without_xmind(tmp)
+            code, report, err = run_json(MINDMAP / "xmind_open_check.py", str(REPO / "packs" / "gov-pack-agent-spec" / "README.md"),
+                                         cwd=tmp, env=env)
+            self.assertEqual(code, 2, "非 .xmind 输入应退出 2")
+            (tmp / "empty.xmind").write_bytes(b"PK\x05\x06" + b"\x00" * 18)
+            code, out, err = run_script(MINDMAP / "xmind_open_check.py", "empty.xmind", cwd=tmp, env=env)
+            self.assertEqual(code, 2, out + err)
+            self.assertIn("找不到 XMind", err)
+            self.assertFalse((Path(env["LOCALAPPDATA"]) / "mindmap-sop").exists(), "没找到 XMind 就不该建缓存目录")
+
+    def test_check_prototype_shoots_languages_and_catches_overflow(self):
+        proto = REPO / "packs" / "gov-pack-ui-prototype" / "skills" / "ui-prototype-sop" / "scripts" / "check_prototype.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            code, out, err = run_script(proto, "--help", cwd=tmp)
+            self.assertEqual(code, 0, err)
+            code, out, err = run_script(proto, "missing.html", "shots", cwd=tmp)
+            self.assertEqual(code, 2, out + err)
+            try:
+                import playwright.sync_api  # noqa: F401
+            except ImportError:
+                self.skipTest("没装 Playwright：只验了参数解析")
+            (tmp / "ok.html").write_text(
+                "<!doctype html><html><head><meta charset='utf-8'><style>body{margin:0;font-family:sans-serif}</style></head>"
+                "<body><h1 id='t'>测试页</h1><script>if(new URLSearchParams(location.search).get('lang')==='en')"
+                "{document.getElementById('t').textContent='Test page';}</script></body></html>", encoding="utf-8")
+            code, report, err = run_json(proto, "ok.html", "shots", "--lang", "zh", "--lang", "en", "--size", "390x844", cwd=tmp)
+            if code == 2 and "Chromium" in (err + str(report)):
+                self.skipTest("Playwright 装了但没装浏览器：" + err[-120:])
+            self.assertEqual(code, 0, err)
+            self.assertTrue(report["ok"], report)
+            self.assertEqual(len(report["runs"]), 2)
+            self.assertIsNone(report["design_audit"])
+            self.assertEqual(len(list((tmp / "shots").glob("*.png"))), 2)
+            (tmp / "wide.html").write_text(
+                "<!doctype html><html><head><meta charset='utf-8'></head><body><div style='width:3000px;height:8px'></div></body></html>",
+                encoding="utf-8")
+            code, report, err = run_json(proto, "wide.html", "shots2", "--size", "390x844", cwd=tmp)
+            self.assertEqual(code, 1, err)
+            self.assertIn("横向滚动", report["runs"][0]["fails"])
+
+    def test_pack_doctors_honor_the_contract(self):
+        for name, tree, _ in PACKAGES[1:]:
+            if "doctor.py" not in tree:
+                continue
+            with self.subTest(pack=name), tempfile.TemporaryDirectory() as tmp:
+                code, data, err = run_json(REPO / "packs" / name / "doctor.py", "--json", cwd=tmp)
+                self.assertEqual(code, 0, err)
+                self.assertEqual(data["pack"], name)
+                self.assertIn(data["status"], ("ok", "warn"), data)
+                self.assertTrue(data["checks"], "至少要查一项")
+                for check in data["checks"]:
+                    self.assertIn(check["kind"], ("required", "optional"))
+                    self.assertIn(check["status"], ("ok", "warn", "fail", "skip"))
+                self.assertEqual([c for c in data["checks"] if c["kind"] == "required" and c["status"] != "ok"], [])
+                code, out, err = run_script(REPO / "packs" / name / "doctor.py", "--bogus", cwd=tmp)
+                self.assertEqual(code, 2, out + err)
+
+
+# ---------- GP-13 Release 独立下载压缩包 ----------
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class GP13ReleaseZips(unittest.TestCase):
+    def build(self, tmp):
+        code, out = run_builder("--release-zips", "--out-dir", str(tmp))
+        self.assertEqual(code, 0, out)
+        return Path(tmp)
+
+    def test_zips_have_single_top_dir_clean_names_and_manifests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp)
+            names = sorted(p.name for p in out.iterdir())
+            self.assertEqual(names, sorted(list(ZIPS) + ["SHA256SUMS.txt"]))
+            for zname, top in ZIPS.items():
+                with zipfile.ZipFile(out / zname) as z:
+                    entries = [i for i in z.infolist() if not i.is_dir()]
+                    paths = [i.filename for i in entries]
+                    self.assertEqual({p.split("/", 1)[0] for p in paths}, {top}, zname)
+                    self.assertFalse([p for p in paths if BAD_IN_ZIP.search(p)], zname)
+                    self.assertFalse([p for p in paths if p.split("/")[-1].startswith(".")
+                                     and p.split("/")[-1] not in (".zcode-plugin", ".claude-plugin", ".gitkeep")], zname)
+                    for manifest in (top + "/plugin.json", top + "/.zcode-plugin/plugin.json", top + "/.claude-plugin/plugin.json"):
+                        self.assertIn(manifest, paths)
+                        self.assertEqual(json.loads(z.read(manifest))["name"], top)
+                    if top.startswith("gov-pack-"):
+                        self.assertIn(top + "/pack-meta.json", paths)
+                        self.assertFalse([p for p in paths if "/hooks" in p or "/rules/" in p], "衍生包不带钩子与常驻规则")
+
+    def test_zip_bytes_equal_committed_products_and_sums_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp)
+            sums = {name: digest for digest, name in (line.split("  ", 1) for line in (out / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())}
+            self.assertEqual(set(sums), {p.name for p in out.glob("*.zip")})
+            for zpath in sorted(out.glob("*.zip")):
+                self.assertEqual(sha256(zpath.read_bytes()), sums[zpath.name], zpath.name)
+                with zipfile.ZipFile(zpath) as z:
+                    top = z.namelist()[0].split("/", 1)[0]
+                    folder = REPO / ("plugins" if top == B.CORE_DIR else "packs") / top
+                    zipped = {i.filename[len(top) + 1:]: z.read(i) for i in z.infolist() if not i.is_dir()}
+                committed = {k[len(top) + 1:]: v for k, v in snapshot(folder.parent).items() if k.startswith(top + "/")}
+                self.assertEqual(diff_trees(committed, zipped), ([], [], []), zpath.name)
+
+    def test_zip_text_is_free_of_machine_paths_and_contacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = self.build(tmp)
+            for zpath in sorted(out.glob("*.zip")):
+                with zipfile.ZipFile(zpath) as z:
+                    for i in z.infolist():
+                        if i.filename.endswith(TEXT_SUFFIX):
+                            text = z.read(i).decode("utf-8", "replace")
+                            self.assertIsNone(DRIVE.search(text), "%s:%s 有盘符路径" % (zpath.name, i.filename))
+                            self.assertIsNone(CONTACT.search(text), "%s:%s 有邮箱或手机号" % (zpath.name, i.filename))
+
+    def test_release_zips_are_ignored_by_git(self):
+        ignore = (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertIn("dist/", [line.strip() for line in ignore])
 
 
 if __name__ == "__main__":

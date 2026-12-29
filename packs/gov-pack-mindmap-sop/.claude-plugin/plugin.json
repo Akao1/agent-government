@@ -1,0 +1,13 @@
+{
+  "name": "gov-pack-mindmap-sop",
+  "version": "0.5.0",
+  "description": "把需求、PRD、会议转写整理成思维导图：Markdown 大纲是唯一事实源，脚本从大纲生成 .xmind 与 PNG 预览图，在 XMind 里实测验收，改过的图还能读回大纲。五步走到交付，附内容自查与验收清单。",
+  "author": {
+    "name": "Akao1",
+    "url": "https://github.com/Akao1"
+  },
+  "homepage": "https://github.com/Akao1/agent-government",
+  "repository": "https://github.com/Akao1/agent-government",
+  "license": "MIT",
+  "skills": "./skills"
+}

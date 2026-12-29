@@ -1,0 +1,27 @@
+{
+  "name": "gov-pack-prose-craft",
+  "version": "0.5.0",
+  "displayName": "中文叙事去 AI 味与情绪文案",
+  "description": "两套纯原创的中文写作纪律：叙事文的去 AI 味硬配额（四种瘾、句式配额、视角与杂质法则、正反例库）与情绪向短文案的七拍成稿法（标题句式、正文七拍、文笔四抓手）。纯 Markdown，零外部依赖。",
+  "stages": {
+    "lead": "礼部",
+    "join": []
+  },
+  "skills": [
+    "novel-de-ai",
+    "xhs-seven-beat"
+  ],
+  "verify_dir": "_核验/",
+  "doctor": false,
+  "requires": {
+    "python": null,
+    "optional": []
+  },
+  "author": {
+    "name": "Akao1",
+    "url": "https://github.com/Akao1"
+  },
+  "homepage": "https://github.com/Akao1/agent-government",
+  "repository": "https://github.com/Akao1/agent-government",
+  "license": "MIT"
+}

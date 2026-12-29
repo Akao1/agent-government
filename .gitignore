@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 # 发版时由 tools/build_plugin.py --release-zips 本地生成，挂到 Release 页，不进 Git 树
 dist/
+# 在仓库目录里办公时，官制状态层与工作流留在本地的过程文件，不属于发布内容
+.workspace-memory/

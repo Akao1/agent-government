@@ -1,0 +1,11 @@
+{
+  "name": "gov-pack-ui-prototype",
+  "version": "0.5.0",
+  "description": "画 UI 原型与高保真原型的六阶段工序：开工四问（画幅、端型、审美基线、语言集）、设计类技能盘点、基因提取（有基线逐项抄）、单文件 HTML 制作、核验脚本按语言×页面×画幅截图验收、交付说明。附审美 DNA 与 AI 味负面清单。",
+  "author": {
+    "name": "Akao1",
+    "url": "https://github.com/Akao1"
+  },
+  "license": "MIT",
+  "skills": "./skills"
+}
